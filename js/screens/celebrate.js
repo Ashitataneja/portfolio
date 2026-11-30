@@ -2,7 +2,6 @@
 import { h, icon, esc, trapFocus, loadImage, cssVar, downloadBlob, announce } from '../ui.js';
 import { play } from '../sound.js';
 import { emojiRain, stickerText, roundRect } from './about.js';
-import { ashitaSVG, svgToImage } from '../illustration.js';
 
 // Retro contact sheet: each stage is a frame on a strip of film, date-stamped, with an
 // illustration of Ashita beside it. A quick photographic snapshot of the design process.
@@ -15,7 +14,7 @@ async function drawTrail(p) {
   await Promise.all(['600 30px Outfit', '700 30px Outfit', '800 30px Outfit', '700 64px Caveat', '64px "Titan One"'].map(f => document.fonts.load(f).catch(() => {})));
   const W = 2400, H = 1500, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), col = k => cssVar('--c-' + k);
-  const me = await svgToImage(ashitaSVG({ ink: col('ink'), pink: col('pink'), yellow: col('yellow') }));
+  const me = await loadImage('assets/img/ashita_illustration.png');
   // warm paper with grain and a soft vignette
   x.fillStyle = '#F3E6CF'; roundRect(x, 0, 0, W, H, 48); x.fill();
   x.save(); roundRect(x, 0, 0, W, H, 48); x.clip();
@@ -55,7 +54,7 @@ async function drawTrail(p) {
       x.font = `${Math.min(140, fh * .3)}px "Titan One"`; x.fillText(String(k + 1).padStart(2, '0'), fx + 26, fy + Math.min(140, fh * .3) + 14);
       x.font = `800 ${Math.round(Math.min(48, fw * .13))}px Outfit`; x.fillText(sg.name.toUpperCase(), fx + 28, fy + fh * .55);
       x.font = `600 ${Math.round(Math.min(30, fw * .085))}px Outfit`;
-      wrap(x, sg.title || '', fw - 56).slice(0, rows === 1 ? 6 : 4).forEach((ln, li) => x.fillText(ln, fx + 28, fy + fh * .55 + 46 + li * Math.min(36, fw * .1)));
+      ((l, m) => l.length > m ? [...l.slice(0, m - 1), l[m - 1].replace(/[\s,.;:]*$/, '') + '…'] : l)(wrap(x, sg.title || '', fw - 56), rows === 1 ? 6 : 3).forEach((ln, li) => x.fillText(ln, fx + 28, fy + fh * .55 + 46 + li * Math.min(36, fw * .1)));
       // orange date stamp, bottom right, like an old point-and-shoot
       x.fillStyle = '#FF7A1A'; x.shadowColor = '#FF7A1A'; x.shadowBlur = 8; x.font = '700 26px "Courier New", monospace'; x.textAlign = 'right';
       x.fillText(ds, fx + fw - 18, fy + fh - 18); x.shadowBlur = 0; x.textAlign = 'left';
@@ -65,8 +64,8 @@ async function drawTrail(p) {
     x.restore();
   }
   // the illustration, peeking in beside the strip, plus a handwritten note
-  const iw = 480, ih = iw * 380 / 320;
-  x.drawImage(me, W - iw - 60, H - ih - 40, iw, ih);
+  const iw = 560, ih = iw * me.height / me.width;
+  x.drawImage(me, W - iw - 70, H - ih - 30, iw, ih);
   x.save(); x.translate(W - 600, 330); x.rotate(-0.06);
   x.fillStyle = '#fff'; roundRect(x, 0, 0, 470, 210, 36); x.fill(); x.lineWidth = 7; x.strokeStyle = col('ink'); x.stroke();
   x.fillStyle = col('ink'); x.font = '700 64px Caveat'; x.fillText('Thanks for', 40, 86); x.fillText('reading along! ♥', 40, 160);
