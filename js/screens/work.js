@@ -30,6 +30,23 @@ const card = (p, i, n) => {
   </li>`;
 };
 
+/** Moves a fixed-position element onto the target found on the next screen, then removes it. */
+export async function landOn(fly, selector, cover) {
+  let target = null;
+  for (let k = 0; k < 40 && !target; k++) { await new Promise(r => requestAnimationFrame(r)); target = document.querySelector(`#main ${selector}`); }
+  if (!target) { fly.remove(); cover?.remove(); return; }
+  target.style.visibility = 'hidden';
+  const a = fly.getBoundingClientRect(), b = target.getBoundingClientRect();
+  const rot = getComputedStyle(target.closest('figure') || target).transform;
+  await fly.animate([
+    { transform: getComputedStyle(fly).transform },
+    { transform: `translate(${b.left - a.left + (b.width - a.width) / 2}px, ${b.top - a.top + (b.height - a.height) / 2}px) scale(${b.width / a.width}) ${rot === 'none' ? '' : 'rotate(-6deg)'}` },
+  ], { duration: 450, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished;
+  if (cover) { await cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished; cover.remove(); }
+  target.style.visibility = '';
+  fly.remove();
+}
+
 export async function render(_, { go }) {
   const sel = store.get().selectedProject;
   const rows = [PROJECTS];   // one clothesline, five projects
@@ -50,6 +67,13 @@ export async function render(_, { go }) {
   </section>`);
 
   const btns = [...el.querySelectorAll('.hang')];
+  // Only the card row scrolls (on narrow screens); never the page itself.
+  const scrollRowTo = (b, instant) => {
+    const row = b.closest('.line__items');
+    if (row.scrollWidth <= row.clientWidth + 1) return;
+    const li = b.parentElement;
+    row.scrollTo({ left: li.offsetLeft - (row.clientWidth - li.offsetWidth) / 2, behavior: instant || reducedMotion() ? 'auto' : 'smooth' });
+  };
   const prevA = el.querySelector('.work__arrow--l'), nextA = el.querySelector('.work__arrow--r');
   let hi = Math.max(0, PROJECTS.findIndex(p => p.id === sel));
   const syncArrows = () => { prevA.disabled = hi <= 0; nextA.disabled = hi >= btns.length - 1; };
@@ -58,7 +82,7 @@ export async function render(_, { go }) {
     btns.forEach((b, k) => b.classList.toggle('is-hi', k === hi));
     const b = btns[hi];
     if (focus) b.focus({ preventScroll: true });
-    b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    scrollRowTo(b);
     syncArrows();
     announce(`${PROJECTS[hi].id}. ${PROJECTS[hi].title}, ${PROJECTS[hi].category}`);
   };
@@ -122,12 +146,12 @@ export async function render(_, { go }) {
       { duration: 380, easing: 'cubic-bezier(.3,1.4,.6,1)', fill: 'forwards' }).finished;
     stage.querySelector('.unclip__bubble').classList.add('is-on');
     await wait(650);
+    // Hand-off: open the project page underneath, then land the photo exactly on its card.
+    peg.remove();
+    stage.querySelector('.unclip__bubble').classList.remove('is-on');
     go(`#/work/${p.id}`);
-    setTimeout(() => {
-      [stage, peg].forEach(n => n.remove());
-      fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: 'forwards' }).finished.then(() => fly.remove());
-    }, 120);
+    await landOn(fly, '.project__card', stage);
+    busy = false;
   }
-
-  return { el, title: 'Work', mounted() { if (sel) btns[hi].scrollIntoView({ block: 'nearest', inline: 'center' }); } };
+  return { el, title: 'Work', skipVT: true, mounted() { if (sel) scrollRowTo(btns[hi], true); } };
 }

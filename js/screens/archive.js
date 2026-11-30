@@ -49,23 +49,21 @@ export async function render(_, { go }) {
     el.querySelector('.pile').classList.add('is-lifting');
     li.classList.add('is-lifted'); play('photo');
     await new Promise(r => setTimeout(r, 320));
-    // Only the photograph zooms (uniform scale, proportions kept), then the film roll takes over.
+    // The photograph alone grows until it fills the screen; the film roll then takes it over.
     const im = b.querySelector('img'), r = im.getBoundingClientRect();
     const fly = im.cloneNode(); fly.className = 'pile__fly'; fly.alt = '';
     Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     document.body.appendChild(fly);
     b.style.visibility = 'hidden';
-    const s = Math.min(innerWidth * .5 / r.width, innerHeight * .5 / r.height);
-    const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight * .56 - (r.top + r.height / 2);
     await fly.animate([
-      { transform: `rotate(${li.style.getPropertyValue('--r')})` },
-      { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(-4deg)` },
-    ], { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished;
+      { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '6px', transform: `rotate(${li.style.getPropertyValue('--r')})` },
+      { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px', transform: 'rotate(0deg)' },
+    ], { duration: 650, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }).finished;
+    window.__photoHandoff = fly;          // picked up by the film roll
     store.set({ filmArrive: true });
     go(`#/archive/${id}`);
-    setTimeout(() => fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }).finished.then(() => fly.remove()), 350);
   }));
-  return { el, title: 'Photography' };
+  return { el, title: 'Photography', skipVT: true };
 }
 
 export const camSticker = () => `<svg viewBox="0 0 120 90"><g stroke="var(--c-ink)" stroke-width="4" stroke-linejoin="round"><rect x="14" y="8" width="26" height="14" rx="4" fill="var(--c-pink)"/><rect x="4" y="16" width="112" height="70" rx="14" fill="var(--c-hot)"/><rect x="4" y="16" width="112" height="22" rx="10" fill="var(--c-cream)"/><circle cx="62" cy="50" r="27" fill="var(--c-yellow)"/><circle cx="62" cy="50" r="17" fill="var(--c-ink)"/></g><circle cx="56" cy="44" r="5" fill="#fff"/></svg>`;

@@ -6,9 +6,9 @@ import { stickerText, roundRect } from './about.js';
 import { play } from '../sound.js';
 
 export async function drawPostcard(photoId, scale = 1) {
-  await document.fonts.ready;
+  await Promise.all(['500 30px Outfit', '700 30px Outfit', '800 30px Outfit', '700 64px Caveat', '64px "Titan One"'].map(f => document.fonts.load(f).catch(() => {})));
   const p = PHOTOS.find(x => x.id === photoId);
-  const [photo, me] = await Promise.all([loadImage(`assets/img/${p.img}.jpg`), loadImage('assets/img/portrait_cutout.png')]);
+  const [photo, me] = await Promise.all([loadImage(`assets/img/${p.img}.jpg`), loadImage('assets/img/ashita_portrait.jpg')]);
   const W = 2400 * scale, H = 1500 * scale, S = scale;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');

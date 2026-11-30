@@ -90,10 +90,26 @@ export async function render({ photo }, { go }) {
   const onResize = () => show(i, false);
   addEventListener('resize', onResize);
   return {
-    el, title: 'Memory film roll',
+    el, title: 'Memory film roll', skipVT: true, noEnter: true,
     mounted() {
       track.style.transition = 'none'; show(i, false); requestAnimationFrame(() => { track.style.transition = ''; });
-      if (store.get().filmArrive && !reducedMotion()) { el.querySelector('.film').classList.add('is-arriving'); play('wind'); }
+      const fly = window.__photoHandoff; window.__photoHandoff = null;
+      if (store.get().filmArrive && !reducedMotion()) {
+        el.querySelector('.film').classList.add('is-arriving'); play('wind');
+        if (fly) {
+          // the full-screen photo shrinks into its frame while the roll slides in underneath
+          const target = frames[i].querySelector('img');
+          target.style.visibility = 'hidden';
+          setTimeout(async () => {
+            const b = target.getBoundingClientRect();
+            await fly.animate([
+              { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px', transform: 'rotate(0deg)' },
+              { left: (b.left + b.width / 2 - target.offsetWidth / 2) + 'px', top: (b.top + b.height / 2 - target.offsetHeight / 2) + 'px', width: target.offsetWidth + 'px', height: target.offsetHeight + 'px', borderRadius: '12px', transform: 'rotate(-4deg)' },
+            ], { duration: 700, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished;
+            target.style.visibility = ''; fly.remove();
+          }, 1100);
+        }
+      } else fly?.remove();
       store.set({ filmArrive: false });
     },
     destroy() { removeEventListener('resize', onResize); closeLightbox?.(); },

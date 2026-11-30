@@ -69,11 +69,11 @@ export async function render({ id, stage }, { go }) {
         ${visual}
       </div>
       ${body || (s.lead && !s.img) ? `<article class="case__card"><span class="case__clip" aria-hidden="true"></span>
-        ${body ? body : `<p class="case__lead-card">${esc(s.lead)}</p>`}</article>` : ''}`;
+        <div class="case__card-body" tabindex="0" aria-label="${esc(s.name)} details">${body ? body : `<p class="case__lead-card">${esc(s.lead)}</p>`}</div></article>` : ''}`;
     const last = i === STAGES.length - 1;
     shutterBtn.querySelector('.sr-only').textContent = last ? `Finish the ${p.title} case study` : `Next stage: ${STAGES[i + 1].name}`;
     el.querySelector('.case__shutter-label').textContent = last ? 'Finish' : 'Next';
-    stageEl.scrollTop = 0;
+    const cb = stageEl.querySelector('.case__card-body'); if (cb) cb.scrollTop = 0;
     store.set(st => ({ caseStage: { ...st.caseStage, [p.id]: i } }));
     history.replaceState(null, '', `#/work/${p.id}/case/${i + 1}`);
     document.title = `${s.name} · ${p.title} · Ashita Taneja`;

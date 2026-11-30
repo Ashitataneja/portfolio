@@ -342,7 +342,7 @@ export const ARTICLES = [
 // About: scratch tiles. Titles from the design; notes from Ashita's About page.
 export const ABOUT_TILES = [
   { id: 'education', title: 'Education', sub: 'Learning, always.', img: 'college', frame: 'pink', note: 'M.Des student at IIT Jodhpur.' },
-  { id: 'me', title: 'About Me', sub: 'A little about me.', img: 'portrait_about', frame: 'yellow', note: 'I’m curious about people to a slightly concerning degree, and I’ll always ask the second question.' },
+  { id: 'me', title: 'About Me', sub: 'A little about me.', img: 'ashita', frame: 'yellow', note: 'I’m curious about people to a slightly concerning degree, and I’ll always ask the second question.' },
   { id: 'do', title: 'Things I Do', sub: 'Create. Explore. Design.', img: 'p05', frame: 'hot', note: 'Designing financial, AI and accessibility experiences.' },
   { id: 'like', title: 'Things I Like', sub: 'A mix of interests.', img: 'flowers', frame: 'yellow', note: 'I walk to think and keep paper keepsakes from everywhere I go.' },
   { id: 'experience', title: 'Experience', sub: 'My journey so far.', img: 'p08', frame: 'pink', note: 'Karnival, Sociowash and KPMG India, before design school.' },

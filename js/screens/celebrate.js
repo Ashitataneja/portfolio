@@ -2,46 +2,78 @@
 import { h, icon, esc, trapFocus, loadImage, cssVar, downloadBlob, announce } from '../ui.js';
 import { play } from '../sound.js';
 import { emojiRain, stickerText, roundRect } from './about.js';
+import { ashitaSVG, svgToImage } from '../illustration.js';
 
+// Retro contact sheet: each stage is a frame on a strip of film, date-stamped, with an
+// illustration of Ashita beside it. A quick photographic snapshot of the design process.
+function wrap(x, text, maxW) {
+  const words = String(text).split(' '), lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur); return lines;
+}
 async function drawTrail(p) {
-  await document.fonts.ready;
+  await Promise.all(['600 30px Outfit', '700 30px Outfit', '800 30px Outfit', '700 64px Caveat', '64px "Titan One"'].map(f => document.fonts.load(f).catch(() => {})));
   const W = 2400, H = 1500, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), col = k => cssVar('--c-' + k);
-  const [bg, me] = await Promise.all([loadImage(`assets/img/${p.img || 'sunset'}.jpg`), loadImage('assets/img/portrait_cutout.png')]);
-  // card + full-bleed photo
+  const me = await svgToImage(ashitaSVG({ ink: col('ink'), pink: col('pink'), yellow: col('yellow') }));
+  // warm paper with grain and a soft vignette
+  x.fillStyle = '#F3E6CF'; roundRect(x, 0, 0, W, H, 48); x.fill();
   x.save(); roundRect(x, 0, 0, W, H, 48); x.clip();
-  const s = Math.max(W / bg.width, H / bg.height);
-  x.drawImage(bg, W / 2 - bg.width * s / 2, H / 2 - bg.height * s / 2, bg.width * s, bg.height * s);
-  x.fillStyle = 'rgba(17,17,17,.28)'; x.fillRect(0, 0, W, H);
-  x.restore();
+  for (let k = 0; k < 26000; k++) { x.fillStyle = `rgba(90,60,30,${Math.random() * .07})`; x.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+  const v = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .95); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(70,40,10,.28)');
+  x.fillStyle = v; x.fillRect(0, 0, W, H); x.restore();
   x.lineWidth = 14; x.strokeStyle = col('ink'); roundRect(x, 7, 7, W - 14, H - 14, 44); x.stroke();
-  // cream panel for the trail
-  x.fillStyle = col('cream'); roundRect(x, 120, 520, W - 240, 760, 40); x.fill(); x.lineWidth = 8; x.stroke();
-  stickerText(x, '', 150, 260, 200, col, -0.04, ['HOORAY!']);
-  x.font = '800 64px Outfit'; x.fillStyle = '#fff'; x.fillText(`You explored ${p.title}, from start to finish.`, 170, 420);
-  // the trail
-  const st = p.stages, n = st.length, x0 = 330, x1 = W - 330, y = 820;
-  x.setLineDash([26, 22]); x.lineWidth = 10; x.strokeStyle = col('ink');
-  x.beginPath(); for (let k = 0; k < n; k++) { const X = n === 1 ? W / 2 : x0 + (x1 - x0) * k / (n - 1), Y = y + (k % 2 ? 90 : -40); k ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); x.setLineDash([]);
-  st.forEach((sg, k) => {
-    const X = n === 1 ? W / 2 : x0 + (x1 - x0) * k / (n - 1), Y = y + (k % 2 ? 90 : -40);
-    x.beginPath(); x.arc(X, Y, 62, 0, 7); x.fillStyle = col(['pink', 'yellow', 'hot'][k % 3]); x.fill(); x.lineWidth = 8; x.strokeStyle = col('ink'); x.stroke();
-    x.strokeStyle = col('ink'); x.lineWidth = 14; x.lineCap = 'round'; x.lineJoin = 'round';
-    x.beginPath(); x.moveTo(X - 26, Y + 2); x.lineTo(X - 6, Y + 24); x.lineTo(X + 28, Y - 22); x.stroke();
-    x.fillStyle = col('ink'); x.font = '800 44px Outfit'; x.textAlign = 'center';
-    x.fillText(sg.name, X, Y + (k % 2 ? 130 : -95));
-    x.textAlign = 'left';
-  });
-  // portrait sticker + note
-  x.save(); x.translate(W - 470, 1010);
-  x.beginPath(); x.ellipse(150, 190, 175, 205, 0, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 8; x.strokeStyle = col('ink'); x.stroke();
-  x.save(); x.beginPath(); x.ellipse(150, 190, 162, 192, 0, 0, 7); x.clip();
-  const ms = 390 / me.height; x.drawImage(me, 150 - me.width * ms / 2, 6, me.width * ms, me.height * ms); x.restore();
+
+  stickerText(x, '', 120, 230, 170, col, -0.04, ['HOORAY!']);
+  x.fillStyle = col('ink'); x.font = '800 58px Outfit';
+  x.fillText(`A quick snapshot of how ${p.title} was designed.`, 130, 350);
+
+  // film strip(s)
+  const st = p.stages, n = st.length, perRow = n > 4 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / perRow);
+  const gap = 26, fh = rows === 1 ? 520 : 350, top0 = rows === 1 ? 470 : 410;
+  const fw = Math.min((1680 - 80 - gap * (perRow - 1)) / perRow, 440);
+  const sw = 80 + perRow * fw + gap * (perRow - 1), sx = 110 + (1680 - sw) / 2;
+  const stamp = new Date(); const ds = `'${String(stamp.getFullYear()).slice(2)}  ${stamp.getMonth() + 1}  ${stamp.getDate()}`;
+  const tones = ['pink', 'yellow', 'hot'];
+  for (let r = 0; r < rows; r++) {
+    const y = top0 + r * (fh + 110), skew = r % 2 ? 0.012 : -0.01;
+    x.save(); x.translate(sx + sw / 2, y + fh / 2 + 40); x.rotate(skew); x.translate(-(sx + sw / 2), -(y + fh / 2 + 40));
+    x.fillStyle = '#1b1714'; roundRect(x, sx, y, sw, fh + 80, 10); x.fill();
+    x.fillStyle = '#F3E6CF';
+    for (let hx = sx + 24; hx < sx + sw - 30; hx += 58) { roundRect(x, hx, y + 12, 30, 20, 5); x.fill(); roundRect(x, hx, y + fh + 48, 30, 20, 5); x.fill(); }
+    st.slice(r * perRow, r * perRow + perRow).forEach((sg, j) => {
+      const k = r * perRow + j, fx = sx + 40 + j * (fw + gap), fy = y + 40;
+      // the "photograph": a faded, warm-toned print of the stage
+      const g = x.createLinearGradient(fx, fy, fx + fw, fy + fh);
+      g.addColorStop(0, col(tones[k % 3])); g.addColorStop(1, '#F7E9CF');
+      x.fillStyle = g; x.fillRect(fx, fy, fw, fh);
+      x.fillStyle = 'rgba(120,70,20,.18)'; x.fillRect(fx, fy, fw, fh);           // sepia wash
+      for (let q = 0; q < 900; q++) { x.fillStyle = `rgba(0,0,0,${Math.random() * .08})`; x.fillRect(fx + Math.random() * fw, fy + Math.random() * fh, 2, 2); }
+      x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 2; x.strokeRect(fx + 8, fy + 8, fw - 16, fh - 16);
+      // contents
+      x.fillStyle = col('ink');
+      x.font = `${Math.min(140, fh * .3)}px "Titan One"`; x.fillText(String(k + 1).padStart(2, '0'), fx + 26, fy + Math.min(140, fh * .3) + 14);
+      x.font = `800 ${Math.round(Math.min(48, fw * .13))}px Outfit`; x.fillText(sg.name.toUpperCase(), fx + 28, fy + fh * .55);
+      x.font = `600 ${Math.round(Math.min(30, fw * .085))}px Outfit`;
+      wrap(x, sg.title || '', fw - 56).slice(0, rows === 1 ? 6 : 4).forEach((ln, li) => x.fillText(ln, fx + 28, fy + fh * .55 + 46 + li * Math.min(36, fw * .1)));
+      // orange date stamp, bottom right, like an old point-and-shoot
+      x.fillStyle = '#FF7A1A'; x.shadowColor = '#FF7A1A'; x.shadowBlur = 8; x.font = '700 26px "Courier New", monospace'; x.textAlign = 'right';
+      x.fillText(ds, fx + fw - 18, fy + fh - 18); x.shadowBlur = 0; x.textAlign = 'left';
+      // frame number on the film edge
+      x.fillStyle = '#E9A23B'; x.font = '700 22px Outfit'; x.fillText(`${k + 1}A ▸`, fx + fw / 2 - 20, y + fh + 66);
+    });
+    x.restore();
+  }
+  // the illustration, peeking in beside the strip, plus a handwritten note
+  const iw = 480, ih = iw * 380 / 320;
+  x.drawImage(me, W - iw - 60, H - ih - 40, iw, ih);
+  x.save(); x.translate(W - 600, 330); x.rotate(-0.06);
+  x.fillStyle = '#fff'; roundRect(x, 0, 0, 470, 210, 36); x.fill(); x.lineWidth = 7; x.strokeStyle = col('ink'); x.stroke();
+  x.fillStyle = col('ink'); x.font = '700 64px Caveat'; x.fillText('Thanks for', 40, 86); x.fillText('reading along! ♥', 40, 160);
   x.restore();
-  x.fillStyle = col('ink'); x.font = '700 72px Caveat'; x.fillText('Thanks for reading! Ashita ♥', 180, 1210);
-  x.fillStyle = col('ink'); roundRect(x, 170, 1330, 150, 90, 45); x.fill();
-  x.fillStyle = col('paper'); x.font = '64px "Titan One"'; x.textAlign = 'center'; x.fillText('AT', 245, 1398); x.textAlign = 'left';
-  x.fillStyle = '#fff'; x.font = '700 46px Outfit'; x.fillText(`${p.title} · ${p.category}`, 350, 1392);
+  x.fillStyle = col('ink'); roundRect(x, 130, H - 130, 150, 90, 45); x.fill();
+  x.fillStyle = '#fff'; x.font = '64px "Titan One"'; x.textAlign = 'center'; x.fillText('AT', 205, H - 62); x.textAlign = 'left';
+  x.fillStyle = col('ink'); x.font = '700 44px Outfit'; x.fillText(`${p.title} · ${p.category}`, 310, H - 70);
   return c;
 }
 
@@ -50,7 +82,7 @@ export async function celebrate(p, onDone) {
   const back = h(`<div class="modal-backdrop celebrate" role="dialog" aria-modal="true" aria-labelledby="cel-h">
     <div class="celebrate__card">
       <h2 id="cel-h" class="celebrate__h">Hooray! 🎉</h2>
-      <p>You followed ${esc(p.title)} through all ${p.stages.length} stage${p.stages.length > 1 ? 's' : ''}. Here’s a postcard of the trail.</p>
+      <p>You followed ${esc(p.title)} through all ${p.stages.length} stage${p.stages.length > 1 ? 's' : ''}. Here’s a snapshot of the journey.</p>
       <div class="celebrate__preview"><span>Developing…</span></div>
       <div class="celebrate__btns">
         <button class="btn" type="button" data-dl data-sound="shutter" disabled>${icon('download')} Save postcard</button>
@@ -65,7 +97,7 @@ export async function celebrate(p, onDone) {
   back.querySelector('[data-done]').focus();
   announce(`Hooray! You finished the ${p.title} case study.`);
   const c = await drawTrail(p);
-  const im = new Image(); im.alt = `Postcard: the ${p.title} case study trail, ${p.stages.map(s => s.name).join(', ')}`; im.src = c.toDataURL('image/jpeg', .88);
+  const im = new Image(); im.alt = `Postcard: a retro contact sheet of the ${p.title} design process, ${p.stages.map(s => s.name).join(', ')}, with an illustration of Ashita`; im.src = c.toDataURL('image/jpeg', .88);
   back.querySelector('.celebrate__preview').replaceChildren(im);
   const dl = back.querySelector('[data-dl]'); dl.disabled = false;
   dl.addEventListener('click', () => c.toBlob(b => downloadBlob(b, `ashita-taneja-${p.slug}-trail.png`), 'image/png'));

@@ -173,7 +173,7 @@ export function emojiRain() {
 
 /** Draws the keepsake snapshot from the revealed tiles. */
 async function drawKeepsake(ids) {
-  await document.fonts.ready;
+  await Promise.all(['500 30px Outfit', '700 30px Outfit', '800 30px Outfit', '700 64px Caveat', '64px "Titan One"'].map(f => document.fonts.load(f).catch(() => {})));
   const W = 2400, H = 1700, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const x = c.getContext('2d');

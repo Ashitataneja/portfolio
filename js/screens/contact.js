@@ -60,7 +60,7 @@ export async function render() {
       <span class="ccam__flash" aria-hidden="true"></span>
       ${deco('burst', 'burst', 'right:-6%;top:-4%;transform:rotate(15deg)')}
     </div>
-    <div class="pol-host" aria-live="polite"></div>
+    <div class="pol-host" role="dialog" aria-modal="true" aria-label="Your instant photo" hidden><button class="icon-btn pol-host__x" type="button" aria-label="Close photo">${icon('close')}</button></div>
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);
 
@@ -70,6 +70,15 @@ export async function render() {
   const screen = el.querySelector('.ccam__screen');
   const flash = el.querySelector('.ccam__flash');
   const polHost = el.querySelector('.pol-host');
+  function closePol() {
+    pol?.destroy(); pol = null;
+    polHost.classList.remove('is-on'); polHost.hidden = true;
+    screen.querySelector('.ccam__snap')?.focus();
+  }
+  polHost.querySelector('.pol-host__x').addEventListener('click', closePol);
+  polHost.addEventListener('click', e => { if (e.target === polHost) closePol(); });
+  const onEsc = e => { if (e.key === 'Escape' && !polHost.hidden) closePol(); };
+  document.addEventListener('keydown', onEsc);
   let ringRot = i * 90;
 
   async function paintScreen() {
@@ -113,7 +122,7 @@ export async function render() {
     }
     play('shutter');
     flash.classList.remove('is-on'); void flash.offsetWidth; flash.classList.add('is-on');
-    el.classList.add('has-pol');
+    polHost.hidden = false; requestAnimationFrame(() => polHost.classList.add('is-on'));
     pol = printPolaroid(polHost, { src, selfie, caption: o.caption, link: o.href(), linkLabel: o.linkLabel, external: !!o.ext });
     pol.again.addEventListener('click', snap);
     setTimeout(paintScreen, 900);
@@ -134,7 +143,7 @@ export async function render() {
       if (sound && prev !== i) setTimeout(() => play('charge'), 120);
       flash.classList.remove('is-on'); void flash.offsetWidth; flash.classList.add('is-on');
       paintScreen();
-      if (prev !== i && pol) { pol.destroy(); pol = null; el.classList.remove('has-pol'); }
+      if (prev !== i && pol) closePol();
       if (prev !== i) announce(`${OPTS[i].label}: ${OPTS[i].head}`);
     }
     if (focus) opts[i].focus();
@@ -163,5 +172,5 @@ export async function render() {
   face.style.touchAction = 'none';
 
   select(i, { sound: false });
-  return { el, title: 'Contact', destroy() { stopStream(); pol?.destroy(); } };
+  return { el, title: 'Contact', destroy() { stopStream(); pol?.destroy(); document.removeEventListener('keydown', onEsc); } };
 }

@@ -23,7 +23,7 @@ export async function render() {
     <div class="profile__cards">
       <article class="pc pc--intro" id="pc-introduction" tabindex="-1">${head(S.introduction)}
         <p>${esc(PROFILE.bio)}</p>
-        <figure class="pc__photo"><img src="assets/img/portrait_about.jpg" alt="Portrait of Ashita Taneja" loading="lazy"></figure>
+        <figure class="pc__photo"><img src="assets/img/ashita_portrait.jpg" alt="Portrait of Ashita Taneja" loading="lazy"></figure>
       </article>
       <article class="pc pc--edu" id="pc-education" tabindex="-1">${head(S.education)}
         ${S.education.items.map(it => `<div class="pc__item"><b>${esc(it.title)}</b><span>${esc(it.meta)}</span></div>`).join('')}${ART.education}
