@@ -77,7 +77,7 @@ export async function render({ photo }, { go }) {
   const back = store.get().lastRoute || '#/home';
   const el = h(`<section class="screen ppreview bg-grid" aria-labelledby="pp-h">
     ${logo()}
-    <h1 id="pp-h" class="sr-only">Your postcard — Thank you for visiting.</h1>
+    <h1 id="pp-h" class="sr-only">Your postcard, Thank you for visiting.</h1>
     <figure class="ppreview__card"><span class="ppreview__back" aria-hidden="true"></span>
       <span class="ppreview__img"><span class="ppreview__loading">Printing your postcard…</span></span></figure>
     <div class="ppreview__btns">
@@ -101,7 +101,7 @@ export async function render({ photo }, { go }) {
   dl.addEventListener('click', async () => {
     dl.disabled = true; dl.lastChild.textContent = ' Preparing…'; setTimeout(() => play('print', 1.2), 150);
     const c = await drawPostcard(p.id, 1.5);              // 3600 × 2250 px
-    c.toBlob(b => { downloadBlob(b, `ashita-taneja-postcard-${p.id}.png`); dl.disabled = false; dl.lastChild.textContent = ' Download postcard'; toast('Postcard saved — thank you for visiting!'); play('chime'); announce('Postcard downloaded'); }, 'image/png');
+    c.toBlob(b => { downloadBlob(b, `ashita-taneja-postcard-${p.id}.png`); dl.disabled = false; dl.lastChild.textContent = ' Download postcard'; toast('Postcard saved, thank you for visiting!'); play('chime'); announce('Postcard downloaded'); }, 'image/png');
   });
   const onTok = () => { clearTimeout(current); current = setTimeout(paint, 120); };
   addEventListener('tokens-changed', onTok);

@@ -22,7 +22,7 @@ export function title(text, { tag = 'h1', cls = '', id = '' } = {}) {
     <span class="t-layer t-shade" aria-hidden="true">${t}</span>
     <span class="t-main">${t}</span></${tag}>`;
 }
-export const logo = () => `<a class="logo" href="#/home" aria-label="AT — Ashita Taneja, home">AT</a>`;
+export const logo = () => `<a class="logo" href="#/home" aria-label="AT, Ashita Taneja. Home">AT</a>`;
 export const deco = (cls, sym, style) => `<span class="deco ${cls}" style="${style}" aria-hidden="true"><svg><use href="#i-${sym}"/></svg></span>`;
 export const stripes = (cls = 'stripes--bottom') => `<div class="stripes ${cls}" aria-hidden="true"></div>`;
 

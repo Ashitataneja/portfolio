@@ -51,6 +51,7 @@ export async function render(_, { go }) {
     for (const id in btns) { const on = id === sel; btns[id].setAttribute('aria-checked', on); btns[id].classList.toggle('is-sel', on); btns[id].tabIndex = (sel ? on : id === centre()) ? 0 : -1; }
     el.querySelector('.pchoose__count span').textContent = sel ? '1 selected' : '0 selected';
     stage.classList.toggle('has-sel', !!sel);
+    syncArrows?.();
     if (sel) { go_.removeAttribute('aria-disabled'); go_.href = `#/postcard/${sel}`; }
     else { go_.setAttribute('aria-disabled', 'true'); go_.href = '#'; }
   }
@@ -61,7 +62,9 @@ export async function render(_, { go }) {
     if (focus) btns[id].focus();
   }
   Object.values(btns).forEach(b => b.addEventListener('click', () => choose(b.dataset.id)));
-  const step = d => { const ids = list.map(p => p.id); const k = sel ? ids.indexOf(sel) : (d > 0 ? -1 : 0); choose(ids[(k + d + ids.length) % ids.length], true); };
+  const ids = list.map(p => p.id);
+  const step = d => { const k = sel ? ids.indexOf(sel) : (d > 0 ? -1 : ids.length); const n = k + d; if (n < 0 || n >= ids.length) return; choose(ids[n], true); };
+  const syncArrows = () => { const k = sel ? ids.indexOf(sel) : -1; el.querySelector('.pchoose__arrow--l').disabled = k <= 0; el.querySelector('.pchoose__arrow--r').disabled = k === ids.length - 1; };
   el.querySelector('.pchoose__arrow--l').addEventListener('click', () => step(-1));
   el.querySelector('.pchoose__arrow--r').addEventListener('click', () => step(1));
   stage.addEventListener('keydown', e => {

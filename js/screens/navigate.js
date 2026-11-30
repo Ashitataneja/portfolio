@@ -15,7 +15,6 @@ export async function render(_, { go }) {
     ${deco('sparkle twinkle', 'sparkle', 'left:13%;top:68%')}
     <div class="navigate__dial"><svg class="navigate__wobble" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M6 6q-6 14 0 28M2 2q-8 18 0 36M94 6q6 14 0 28M98 2q8 18 0 36" fill="none" stroke="var(--c-ink)" stroke-width="1.2" stroke-linecap="round"/></svg></div>
     <div class="navigate__tip">
-      ${curvedArrow({ cls: "navigate__arrow", viewBox: "0 0 120 70", d: "M108 62C106 24 72 12 36 28", head: "M10 38l30-22 6 28z", width: 8 })}
       <p class="note tilt-r">Rotate or click<br>to explore!</p>
     </div>
     <a class="btn btn--sm navigate__back" href="#/home">${'<svg aria-hidden="true"><use href="#i-arrow-l"/></svg>'} Back to home</a>

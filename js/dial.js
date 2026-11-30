@@ -19,8 +19,8 @@ export function navDial({ variant = 'home', onOpen }) {
   const n = NAV.length, rIn = variant === 'home' ? 50 : 40, rOut = 92;
   const el = h(`<div class="dial dial--${variant}">
     <div class="dial__pointer" aria-hidden="true"></div>
-    <button class="dial__spin dial__spin--prev" type="button" data-sound="none" aria-label="Rotate dial anticlockwise">${curvedArrow({ viewBox: "0 0 60 60", d: "M54 18C44 6 26 6 15 18", head: "M5 13l5 17 15-9z" })}</button>
-    <button class="dial__spin dial__spin--next" type="button" data-sound="none" aria-label="Rotate dial clockwise">${curvedArrow({ viewBox: "0 0 60 60", d: "M47 6c8 12 6 28-4 38", head: "M31 56l18-2-6-17z" })}</button>
+    <button class="icon-btn dial__spin dial__spin--prev" type="button" data-sound="none" aria-label="Rotate dial anticlockwise">${icon('rot-l')}</button>
+    <button class="icon-btn dial__spin dial__spin--next" type="button" data-sound="none" aria-label="Rotate dial clockwise">${icon('rot-r')}</button>
     <div class="dial__wheel" role="group" aria-roledescription="rotary dial" aria-label="Navigation dial. Use arrow keys to rotate, Enter to open.">
       <svg class="dial__svg" viewBox="-100 -100 200 200" aria-hidden="true">
         <defs><pattern id="hatch-${variant}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--c-yellow)"/><rect width="2" height="7" fill="color-mix(in srgb, var(--c-ink) 12%, transparent)"/></pattern></defs>
@@ -30,9 +30,9 @@ export function navDial({ variant = 'home', onOpen }) {
         <circle r="${rIn + (variant === 'home' ? 4 : 6)}" fill="${variant === 'home' ? 'var(--c-cream)' : 'var(--c-yellow)'}" stroke="var(--c-ink)" stroke-width="3"/>
       </svg>
       ${NAV.map((d, i) => {
-        const [x, y] = P((rIn + rOut) / 2 + 2, i * 72);
+        const [x, y] = P((rIn + rOut) / 2 - 1, i * 72);
         return `<button class="dial__label" type="button" data-sound="none" data-i="${i}" style="left:${50 + x / 2}%;top:${50 + y / 2}%" aria-label="${esc(d.label)}">
-          <span class="dial__label-in">${icon(variant === 'home' ? d.icon : d.icon2)}<b>${esc(d.label)}</b><small class="dial__go" aria-hidden="true">Open ${icon('arrow-r')}</small></span></button>`;
+          <span class="dial__label-in">${icon(variant === 'home' ? d.icon : d.icon2)}<b>${esc(d.label)}</b></span></button>`;
       }).join('')}
     </div>
     ${variant === 'home'
@@ -49,7 +49,7 @@ export function navDial({ variant = 'home', onOpen }) {
     labels.forEach((b, k) => {
       b.classList.toggle('is-selected', k === i);
       b.setAttribute('aria-current', k === i ? 'true' : 'false');
-      b.setAttribute('aria-label', NAV[k].label + (k === i ? ' — selected, press Enter to open' : ''));
+      b.setAttribute('aria-label', NAV[k].label + (k === i ? ', selected, press Enter to open' : ''));
       b.tabIndex = k === i ? 0 : -1;
     });
     segs.forEach((s, k) => s.setAttribute('fill', k === i ? `url(#hatch-${variant})` : `var(--c-${BASE[k]})`));

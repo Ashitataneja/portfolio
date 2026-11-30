@@ -21,7 +21,7 @@ export async function render(_, { go }) {
     ${deco('burst', 'burst', 'left:59%;top:4%;transform:rotate(-10deg)')}
     <p class="note archive__tip tilt-r">Click on a photograph<br>to explore the memory.</p>
     <span class="archive__cam" aria-hidden="true">${camSticker()}</span>
-    <ul class="pile" aria-label="Photographs — choose one to open its memory">
+    <ul class="pile" aria-label="Photographs. Choose one to open its memory">
       ${PHOTOS.map((p, i) => { const [l, t, w, r, z] = PILE[p.id]; return `
         <li class="pile__item" style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg;z-index:${z}">
           <button data-sound="none" class="pile__photo polaroid${p.id === last ? ' is-last' : ''}" type="button" data-id="${p.id}" aria-label="Open memory: ${esc(p.alt)}">
@@ -47,23 +47,23 @@ export async function render(_, { go }) {
     if (reducedMotion()) return go(`#/archive/${id}`);
     const li = b.parentElement;
     el.querySelector('.pile').classList.add('is-lifting');
-    li.classList.add('is-lifted'); play('whoosh');
-    await new Promise(r => setTimeout(r, 420));
-    // expand toward the viewing area of the film roll
-    const r = b.getBoundingClientRect();
-    const fly = b.cloneNode(true);
-    fly.className = 'polaroid pile__fly';
+    li.classList.add('is-lifted'); play('photo');
+    await new Promise(r => setTimeout(r, 320));
+    // Only the photograph zooms (uniform scale, proportions kept), then the film roll takes over.
+    const im = b.querySelector('img'), r = im.getBoundingClientRect();
+    const fly = im.cloneNode(); fly.className = 'pile__fly'; fly.alt = '';
     Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     document.body.appendChild(fly);
     b.style.visibility = 'hidden';
-    const W = Math.min(innerWidth * .34, innerHeight * .55), H = W * .72;
+    const s = Math.min(innerWidth * .5 / r.width, innerHeight * .5 / r.height);
+    const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight * .56 - (r.top + r.height / 2);
     await fly.animate([
       { transform: `rotate(${li.style.getPropertyValue('--r')})` },
-      { left: (innerWidth - W) / 2 + 'px', top: innerHeight * .38 + 'px', width: W + 'px', height: H + 'px', transform: 'rotate(-3deg)' },
-    ], { duration: 560, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'forwards' }).finished;
-    play('shutter');
+      { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(-4deg)` },
+    ], { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished;
+    store.set({ filmArrive: true });
     go(`#/archive/${id}`);
-    setTimeout(() => fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' }).finished.then(() => fly.remove()), 200);
+    setTimeout(() => fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }).finished.then(() => fly.remove()), 350);
   }));
   return { el, title: 'Photography' };
 }

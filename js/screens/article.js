@@ -1,50 +1,59 @@
-// Screen 15 — Individual journal article with previous / next and page-turn.
-import { h, title, deco, icon, img, esc, logo, reducedMotion, wait } from '../ui.js';
+// Screen 15 — Journal article: the same notebook, opened to a spread. Pages turn in place.
+import { h, title, icon, img, esc, logo, announce } from '../ui.js';
 import { ARTICLES } from '../content.js';
 import { store } from '../state.js';
-import { bookTabs } from './journal.js';
-import { play } from '../sound.js';
+import { bookTabs, journalHead, turnPage } from './journal.js';
+
+const spread = a => {
+  const i = ARTICLES.indexOf(a), prev = ARTICLES[i - 1], next = ARTICLES[i + 1];
+  return `
+  <div class="nb__left">
+    ${title(a.title, { tag: 'h2', cls: 'is-case sheet__title' })}
+    <p class="sheet__meta">${a.date ? `<span>${icon('calendar')} <time>${esc(a.date)}</time></span>` : ''}${a.read ? `<span>${icon('clock')} ${esc(a.read)}</span>` : ''}<span>${icon('notes')} ${esc(a.source)}</span></p>
+    <figure class="sheet__fig">${img(a.img, '', 'loading="eager"')}</figure>
+    ${prev ? `<a class="sheet__turn sheet__turn--prev" href="#/notes/${prev.slug}" data-dir="-1" data-sound="none">${icon('arrow-l')} Previous<span class="sr-only">: ${esc(prev.title)}</span></a>` : ''}
+  </div>
+  <div class="nb__right">
+    <p class="sheet__sub">${esc(a.subtitle)}</p>
+    ${(a.body || []).map(t => `<p class="sheet__p">${esc(t)}</p>`).join('')}
+    <a class="btn btn--primary sheet__read" href="${esc(a.url)}" target="_blank" rel="noopener">Read the full post on ${esc(a.source)} ${icon('arrow-r')}<span class="sr-only"> (opens in a new tab)</span></a>
+    ${next ? `<a class="sheet__turn sheet__turn--next" href="#/notes/${next.slug}" data-dir="1" data-sound="none">Next ${icon('arrow-r')}<span class="sr-only">: ${esc(next.title)}</span></a>` : ''}
+  </div>`;
+};
 
 export async function render({ slug }, { go }) {
-  const i = ARTICLES.findIndex(a => a.slug === slug);
-  if (i < 0) { go('#/notes', { replace: true }); return { el: h('<div></div>') }; }
-  const a = ARTICLES[i], prev = ARTICLES[(i - 1 + ARTICLES.length) % ARTICLES.length], next = ARTICLES[(i + 1) % ARTICLES.length];
+  let a = ARTICLES.find(x => x.slug === slug);
+  if (!a) { go('#/notes', { replace: true }); return { el: h('<div></div>') }; }
   store.set({ journalLast: a.slug, journalOpen: true });
-  const [p1, ...rest] = a.body;
-  const el = h(`<section class="screen article bg-grid" aria-labelledby="art-h">
+  const el = h(`<section class="screen article journal bg-grid" aria-labelledby="art-h">
     ${logo()}
-    <article class="sheet">
+    ${journalHead(false)}
+    <h1 id="art-h" class="sr-only"></h1>
+    <article class="nb sheet">
+      <div class="nb__page nb__spread">${spread(a)}</div>
       ${bookTabs()}
-      <header class="sheet__head">
-        ${title(a.title, { id: 'art-h', cls: 'is-case sheet__title' })}
-        ${deco('burst', 'burst', 'left:49%;top:-3%;transform:rotate(-10deg)')}
-        <p class="sheet__sub">${esc(a.subtitle)}</p>
-        <p class="sheet__meta"><span>${icon('calendar')} <time>${esc(a.date)}</time></span><span aria-hidden="true">|</span><span>${icon('clock')} ${esc(a.read)}</span></p>
-        <a class="btn btn--case sheet__back" href="#/notes" data-sound="page">${icon('arrow-l')} Back to Journal</a>
-      </header>
-      <div class="sheet__body">
-        <figure class="sheet__fig">${img(a.img, `Photograph accompanying “${a.title}”`, 'loading="eager"')}${a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : ''}</figure>
-        <div class="sheet__text">
-          ${p1 ? [p1, ...(a.img2 ? rest.slice(0, -1) : rest)].map(t => `<p>${esc(t)}</p>`).join('') : `<p class="sheet__lead">${esc(a.subtitle)}</p>`}
-          ${a.img2 && rest.length ? `<div class="sheet__pair">${img(a.img2, '')}<p>${esc(rest.at(-1))}</p></div>` : ''}
-        </div>
-      </div>
     </article>
-    <nav class="sheet__nav" aria-label="More articles">
-      <a class="btn btn--case btn--lg" href="#/notes/${prev.slug}" rel="prev" data-dir="-1" data-sound="page">${icon('arrow-l')} Previous Article<span class="sr-only">: ${esc(prev.title)}</span></a>
-      <a class="btn btn--case btn--lg" href="#/notes/${next.slug}" rel="next" data-dir="1" data-sound="page">Next Article ${icon('arrow-r')}<span class="sr-only">: ${esc(next.title)}</span></a>
-    </nav>
+    <a class="btn btn--sm journal__back" href="#/notes" data-sound="page">${icon('arrow-l')} Back to journal</a>
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);
+  const page = el.querySelector('.nb__spread');
+  const setTitle = () => { el.querySelector('#art-h').textContent = a.title; document.title = `${a.title} · Ashita Taneja`; };
+  setTitle();
 
-  el.querySelectorAll('.sheet__nav a').forEach(link => link.addEventListener('click', async e => {
+  // Page turns stay inside the notebook: no screen transition, the content swaps under a folding leaf.
+  page.addEventListener('click', async e => {
+    const link = e.target.closest('.sheet__turn'); if (!link) return;
     e.preventDefault();
-    if (!reducedMotion()) {
-      const sheet = el.querySelector('.sheet');
-      sheet.classList.add(link.dataset.dir === '1' ? 'turn-next' : 'turn-prev');
-      await wait(480);
-    }
-    go(link.getAttribute('href'));
-  }));
-  return { el, title: a.title };
+    const dir = +link.dataset.dir;
+    const target = ARTICLES[ARTICLES.indexOf(a) + dir]; if (!target) return;
+    const turning = turnPage(page, dir);              // copy of the current spread folds away…
+    a = target;
+    page.innerHTML = spread(a);                       // …revealing the next spread underneath
+    history.pushState(null, '', `#/notes/${a.slug}`);
+    store.set({ journalLast: a.slug });
+    setTitle(); announce(a.title);
+    await turning;
+    page.querySelector(`.sheet__turn--${dir > 0 ? 'next' : 'prev'}`)?.focus({ preventScroll: true }) || page.querySelector('.sheet__read').focus({ preventScroll: true });
+  });
+  return { el, title: a.title, noEnter: true, skipVT: true };
 }

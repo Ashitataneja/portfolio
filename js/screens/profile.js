@@ -16,13 +16,13 @@ export async function render() {
       <p class="tag profile__tag">${esc(PROFILE.aboutTagline)}</p>
     </header>
     ${deco('burst', 'burst', 'left:48%;top:2%;transform:rotate(-10deg)')}
-    <a class="btn btn--case profile__resume" href="#">${icon('download')} <span data-label>Download Resume</span></a>
+    <a class="btn btn--case profile__resume" href="#">${icon('doc')} <span data-label>Download Resume</span></a>
     <nav class="profile__nav" aria-label="About sections">
       <ul>${ABOUT_SECTIONS.map(s => `<li><a href="#pc-${s.id}" data-id="${s.id}"><span>${s.n}</span><b>${esc(s.name)}</b>${icon('chev-r')}</a></li>`).join('')}</ul>
     </nav>
     <div class="profile__cards">
       <article class="pc pc--intro" id="pc-introduction" tabindex="-1">${head(S.introduction)}
-        <p>Hi! I’m <b>${esc(PROFILE.name)}</b>, a designer with a keen interest in creating meaningful and engaging experiences through design.</p>
+        <p>${esc(PROFILE.bio)}</p>
         <figure class="pc__photo"><img src="assets/img/portrait_about.jpg" alt="Portrait of Ashita Taneja" loading="lazy"></figure>
       </article>
       <article class="pc pc--edu" id="pc-education" tabindex="-1">${head(S.education)}
@@ -32,7 +32,7 @@ export async function render() {
         ${S.experience.items.map(it => `<div class="pc__item"><b>${esc(it.title)}</b><span>${esc(it.meta)}</span><p>${esc(it.text)}</p></div>`).join('')}${ART.experience}
       </article>
       ${['practice', 'skills', 'research', 'beyond'].map(id => `
-      <article class="pc pc--${id}" id="pc-${id}" tabindex="-1">${head(S[id])}<p>${esc(S[id].text)}</p>${ART[id] || '<span class="pc__art pc__art--cam">' + camArt() + '</span>'}</article>`).join('')}
+      <article class="pc pc--${id}" id="pc-${id}" tabindex="-1">${head(S[id])}<p>${esc(S[id].text)}</p>${S[id].link ? `<a class="pc__link" href="${S[id].link.href}" target="_blank" rel="noopener">${esc(S[id].link.label)} ${icon('arrow-r')}</a>` : ''}${ART[id] || '<span class="pc__art pc__art--cam">' + camArt() + '</span>'}</article>`).join('')}
     </div>
     <a class="icon-btn icon-btn--pink profile__back" href="#/about" aria-label="Back to About Me">${icon('arrow-l')}</a>
     ${deco('burst', 'burst', 'right:2%;bottom:calc(var(--bar-h) + 30px);transform:rotate(160deg)')}
