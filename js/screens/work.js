@@ -1,76 +1,80 @@
-// Screen 06 — Work: projects pegged on two clotheslines. Screen 07 — unclipping transition.
-import { h, title, deco, icon, img, esc, logo, wait, reducedMotion, announce } from '../ui.js';
+// Screen 06 — Work: projects pegged on clotheslines. Screen 07 — unclipping transition.
+import { h, title, deco, icon, esc, logo, wait, reducedMotion, announce } from '../ui.js';
 import { PROJECTS } from '../content.js';
 import { store } from '../state.js';
 import { play } from '../sound.js';
+import { projectVisual } from './cover.js';
 
-export const rope = (cls = '') => `<svg class="rope ${cls}" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+// Rope path in a 1000 × 60 box: endpoints at y=14 and y=10, sagging to ~38 in the middle.
+const ROPE_D = 'M-10 14 Q500 62 1010 10';
+const ropeY = f => (1 - f) ** 2 * 14 + 2 * f * (1 - f) * 62 + f * f * 10;   // f: 0..1 across the line
+
+export const rope = (cls = '', d = ROPE_D) => `<svg class="rope ${cls}" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
   <defs><pattern id="twist" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="22" height="22" fill="var(--c-yellow)"/><rect width="5" height="22" fill="var(--c-ink)" opacity=".9"/></pattern></defs>
-  <path d="M-10 14 Q500 62 1010 10" fill="none" stroke="var(--c-ink)" stroke-width="17" stroke-linecap="round"/>
-  <path d="M-10 14 Q500 62 1010 10" fill="none" stroke="url(#twist)" stroke-width="11" stroke-linecap="round"/>
+  <path d="${d}" fill="none" stroke="var(--c-ink)" stroke-width="17" stroke-linecap="round"/>
+  <path d="${d}" fill="none" stroke="url(#twist)" stroke-width="11" stroke-linecap="round"/>
 </svg>`;
-export const clip = c => `<span class="peg peg--${c}" aria-hidden="true"><i></i><b></b></span>`;
+// Clothes-peg: two jaws and a spring. The rope passes through the spring, the photo sits in the lower jaw.
+export const clip = c => `<span class="peg peg--${c}" aria-hidden="true"><i></i><b></b><s></s></span>`;
 
-const card = (p, i) => `
-  <li class="line__item" style="--tilt:${p.tilt}deg;--sag:${Math.sin((i % 5) / 4 * Math.PI) * 1.6}vw">
-    <button class="hang" type="button" data-sound="none" data-id="${p.id}" aria-label="${esc(`${p.id}. ${p.title} — ${p.category}. Open project`)}">
+const card = (p, i, n) => {
+  const f = (i + 0.5) / n;
+  return `<li class="line__item" style="--tilt:${p.tilt}deg;--sag:${((ropeY(f) - 12) / 60).toFixed(3)}">
+    <button class="hang" type="button" data-id="${p.id}" data-sound="none" aria-label="${esc(`${p.id}. ${p.title}, ${p.category}. Open project`)}">
       ${clip(p.clip)}
       <span class="polaroid hang__card">
-        <span class="ph">${img(p.img, '')}</span>
+        <span class="ph">${projectVisual(p)}</span>
         <span class="cap"><b>${p.id}. ${esc(p.title)}</b><span>${esc(p.category)}</span></span>
       </span>
     </button>
   </li>`;
+};
 
 export async function render(_, { go }) {
   const sel = store.get().selectedProject;
+  const rows = [PROJECTS.slice(0, 3), PROJECTS.slice(3)];
   const el = h(`<section class="screen work bg-grid" aria-labelledby="work-h">
     ${logo()}
     <a class="btn btn--sm work__back" href="#/home">${icon('arrow-l')} Back to home</a>
     <header class="work__head">
       ${title('Work', { id: 'work-h' })}
-      ${deco('burst', 'burst', 'right:-14%;top:-4%;transform:rotate(-15deg)')}
       <p class="note work__tag tilt-l">Designing for people,<br>one project at a time.</p>
     </header>
     ${deco('sparkle twinkle', 'sparkle', 'right:16%;top:11%')}
-    ${deco('sparkle twinkle', 'sparkle', 'right:1.5%;top:76%;width:40px')}
-    ${deco('sparkle twinkle', 'sparkle', 'right:9%;top:88%;width:40px')}
-    ${deco('burst', 'burst', 'left:1%;top:31%;transform:rotate(200deg)')}
     <div class="lines" role="region" aria-label="Projects">
-      <div class="line line--1">${rope()}<ul class="line__items">${PROJECTS.slice(0, 5).map(card).join('')}</ul></div>
-      <div class="line line--2">${rope()}<ul class="line__items">${PROJECTS.slice(5).map((p, i) => card(p, i)).join('')}</ul></div>
+      ${rows.map((r, k) => `<div class="line line--${k + 1} line--n${r.length}">${rope()}<ul class="line__items">${r.map((p, i) => card(p, i, r.length)).join('')}</ul></div>`).join('')}
     </div>
     <button class="icon-btn icon-btn--yellow work__arrow work__arrow--l" type="button" data-sound="tick" aria-label="Previous project">${icon('arrow-l')}</button>
     <button class="icon-btn icon-btn--yellow work__arrow work__arrow--r" type="button" data-sound="tick" aria-label="Next project">${icon('arrow-r')}</button>
-    ${deco('deco-cursor work__cursor', 'cursor', '')}
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);
 
   const btns = [...el.querySelectorAll('.hang')];
+  const prevA = el.querySelector('.work__arrow--l'), nextA = el.querySelector('.work__arrow--r');
   let hi = Math.max(0, PROJECTS.findIndex(p => p.id === sel));
+  const syncArrows = () => { prevA.disabled = hi <= 0; nextA.disabled = hi >= btns.length - 1; };
   const highlight = (i, focus = true) => {
-    hi = (i + btns.length) % btns.length;
+    hi = Math.max(0, Math.min(btns.length - 1, i));          // no wrapping: the ends are the ends
     btns.forEach((b, k) => b.classList.toggle('is-hi', k === hi));
     const b = btns[hi];
     if (focus) b.focus({ preventScroll: true });
     b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
-    const p = PROJECTS[hi];
-    announce(`${p.id}. ${p.title}, ${p.category}`);
+    syncArrows();
+    announce(`${PROJECTS[hi].id}. ${PROJECTS[hi].title}, ${PROJECTS[hi].category}`);
   };
   if (sel) btns[hi].classList.add('is-hi', 'is-sel');
-  el.querySelector('.work__arrow--l').addEventListener('click', () => highlight(hi - 1, false));
-  el.querySelector('.work__arrow--r').addEventListener('click', () => highlight(hi + 1, false));
+  syncArrows();
+  prevA.addEventListener('click', () => highlight(hi - 1, false));
+  nextA.addEventListener('click', () => highlight(hi + 1, false));
   el.addEventListener('keydown', e => {
-    if (!e.target.closest('.hang')) return;
-    const i = btns.indexOf(e.target.closest('.hang'));
-    if (e.key === 'ArrowRight') { e.preventDefault(); highlight(i + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); highlight(i - 1); }
-    if (e.key === 'ArrowDown' && i < 5) { e.preventDefault(); highlight(i + 5); }
-    if (e.key === 'ArrowUp' && i >= 5) { e.preventDefault(); highlight(i - 5); }
+    const b = e.target.closest('.hang'); if (!b) return;
+    const i = btns.indexOf(b);
+    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[e.key];
+    if (d) { e.preventDefault(); highlight(i + d); }
   });
   btns.forEach(b => {
     b.addEventListener('mouseenter', () => btns.forEach(x => x.classList.toggle('is-hi', x === b)));
-    b.addEventListener('focus', () => { hi = btns.indexOf(b); btns.forEach(x => x.classList.toggle('is-hi', x === b)); });
+    b.addEventListener('focus', () => { hi = btns.indexOf(b); btns.forEach(x => x.classList.toggle('is-hi', x === b)); syncArrows(); });
     b.addEventListener('click', () => unclip(b));
   });
 
@@ -79,43 +83,51 @@ export async function render(_, { go }) {
     if (busy) return; busy = true;
     const p = PROJECTS.find(x => x.id === b.dataset.id);
     store.set({ selectedProject: p.id });
-    announce(`Project ${p.id} unclipped`);
+    announce(`${p.title} unclipped`);
     if (reducedMotion()) return go(`#/work/${p.id}`);
-    // 07a — the peg opens and releases the photo
-    b.classList.add('is-unclipping'); play('snap');
-    await wait(380);
-    // 07b — photo swings off the line and flies to the foreground
+
+    // 07a — lift the photo off the line and bring it forward, still held by its peg
     const cardEl = b.querySelector('.hang__card');
     const r = cardEl.getBoundingClientRect();
+    const W = Math.min(innerWidth * 0.36, innerHeight * 0.62), L = (innerWidth - W) / 2;
+    const pegW = Math.max(30, Math.min(W * 0.11, 54)), pegH = pegW * 2.5;
+    const S = Math.max(70, innerHeight * 0.13);            // y of the rope through the peg's spring
+    const T = S + pegH * 0.24;                              // card top sits inside the lower jaw
     const stage = h(`<div class="unclip bg-grid" aria-hidden="true">
-      ${rope('unclip__rope')}
-      <span class="unclip__peg">${clip(p.clip)}</span>
+      ${rope('unclip__rope', 'M-10 30 Q500 36 1010 28')}
       <p class="note unclip__bubble">Project<br>unclipped!</p>
-      <span class="unclip__cam">${icon('camera')}</span>
-      ${deco('burst burst--w', 'burst', 'left:22%;top:26%;transform:rotate(-40deg)')}
-      ${deco('burst', 'burst', 'left:52%;top:3%;transform:rotate(-20deg)')}
       <div class="stripes stripes--bottom"></div>
     </div>`);
+    stage.querySelector('.unclip__rope').style.top = (S - 30) + 'px';
+    const peg = h(`<span class="unclip__peg" aria-hidden="true" style="--tilt:0deg">${clip(p.clip)}</span>`);
+    Object.assign(peg.style, { left: innerWidth / 2 - pegW / 2 + 'px', top: S - pegH * 0.5 + 'px', width: pegW + 'px', height: pegH + 'px' });
     const fly = cardEl.cloneNode(true);
     fly.classList.add('unclip__card');
     Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
-    document.body.append(stage, fly);
-    cardEl.style.visibility = 'hidden';
-    play('whoosh');
-    const W = Math.min(innerWidth * 0.42, innerHeight * 0.78), L = (innerWidth - W) / 2, T = innerHeight * 0.16;
+    document.body.append(stage, fly, peg);
+    b.classList.add('is-lifted');
+    play('photo');
+    stage.classList.add('is-on');
     await fly.animate([
-      { transform: `rotate(${p.tilt}deg)`, offset: 0 },
-      { transform: `translateY(40px) rotate(${p.tilt + 10}deg)`, offset: .25 },
-      { left: L + 'px', top: T + 'px', width: W + 'px', transform: 'rotate(8deg)' },
-    ], { duration: 900, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }).finished;
-    stage.classList.add('is-on'); play('shutter');
-    await wait(900);
+      { transform: `rotate(${p.tilt}deg)` },
+      { left: L + 'px', top: T + 'px', width: W + 'px', transform: 'rotate(-3deg)' },
+    ], { duration: 700, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).finished;
+    peg.classList.add('is-in');
+    play('snap');
+    await wait(450);
+    // 07b — the peg opens and releases the photo
+    peg.classList.add('is-open');
+    play('snap');
+    await fly.animate([{ top: T + 'px', transform: 'rotate(-3deg)' }, { top: T + 46 + 'px', transform: 'rotate(4deg)' }],
+      { duration: 380, easing: 'cubic-bezier(.3,1.4,.6,1)', fill: 'forwards' }).finished;
+    stage.querySelector('.unclip__bubble').classList.add('is-on');
+    await wait(650);
     go(`#/work/${p.id}`);
-    setTimeout(() => { stage.remove(); fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => fly.remove()); }, 120);
+    setTimeout(() => {
+      [stage, peg].forEach(n => n.remove());
+      fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: 'forwards' }).finished.then(() => fly.remove());
+    }, 120);
   }
 
-  return {
-    el, title: 'Work',
-    mounted() { if (sel) btns[hi].scrollIntoView({ block: 'nearest', inline: 'center' }); },
-  };
+  return { el, title: 'Work', mounted() { if (sel) btns[hi].scrollIntoView({ block: 'nearest', inline: 'center' }); } };
 }

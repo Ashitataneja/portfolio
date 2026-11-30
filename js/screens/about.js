@@ -23,7 +23,7 @@ export async function render(_, { go }) {
       <li class="tile tile--${FRAME[t.frame]}${revealed.has(t.id) ? ' is-revealed' : ''}" style="--r:${[-3, -2, 2, 2, -1, 1][k]}deg" data-id="${t.id}">
         <div class="tile__card">
           <div class="tile__media" role="button" tabindex="0" aria-describedby="scratch-help"
-               aria-label="${esc(t.title)} — ${revealed.has(t.id) ? 'revealed' : 'hidden photograph, scratch to reveal'}">
+               aria-label="${esc(t.title)}, ${revealed.has(t.id) ? 'revealed' : 'hidden photograph, scratch to reveal'}">
             ${img(t.img, revealed.has(t.id) ? `${t.title} photograph` : '', 'draggable="false"')}
             <canvas class="tile__scratch" aria-hidden="true"></canvas>
             <span class="tile__hand" aria-hidden="true"><svg><use href="#i-hand"/></svg></span>
@@ -54,7 +54,7 @@ export async function render(_, { go }) {
     revealed.add(id);
     li.classList.add('is-revealed'); play('focus');
     li.querySelector('img').alt = `${t.title} photograph`;
-    li.querySelector('.tile__media').setAttribute('aria-label', `${t.title} — revealed. ${t.note}`);
+    li.querySelector('.tile__media').setAttribute('aria-label', `${t.title}, revealed. ${t.note}`);
     store.set({ aboutRevealed: [...revealed] });
     announce(`${t.title} revealed: ${t.note}`);
     updateCount();

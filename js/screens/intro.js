@@ -30,7 +30,7 @@ export const cameraFrontSVG = () => `
 
 export async function render() {
   const el = h(`<section class="screen intro" aria-labelledby="intro-h">
-    <h1 id="intro-h" class="sr-only">Ashita Taneja — portfolio intro</h1>
+    <h1 id="intro-h" class="sr-only">Ashita Taneja, portfolio intro</h1>
     <div class="intro__white">
       <div class="lens" aria-hidden="true">
         <div class="lens__ring">${apertureSVG({ n: 7, size: 200, id: 'intro' })}<span class="lens__glare"></span></div>
@@ -78,7 +78,7 @@ export async function render() {
     if (cancelled) return;
     // Print: the blank photograph emerges from the slot
     photo.classList.add('is-printing');
-    play('shutter'); setTimeout(() => play('print', 1.45), 120);
+    play('shutter');
     await wait(reducedMotion() ? 0 : 1500);
     photo.disabled = false;
     photo.classList.add('is-ready');
@@ -89,11 +89,10 @@ export async function render() {
   async function play() {
     await wait(450);
     // 01 — aperture blades open
-    play('iris', 1.3);
     await animate(0.02, 0.32, 1300, v => setAperture(svg, v), t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
     if (cancelled) return;
     // 02 — zoom through the aperture
-    lens.classList.add('is-zooming'); play('whoosh');
+    lens.classList.add('is-zooming');
     await animate(0.32, 1.25, 1250, v => setAperture(svg, v));
     if (cancelled) return;
     white.classList.add('is-through');

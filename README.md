@@ -53,17 +53,14 @@ cd portfolio/dev && node run-check.mjs
 
 `js/sound.js` synthesises camera sounds with Web Audio (no audio files): shutter (dial opens, case-study shutter, captures), ratchet ticks (dial detents, sliders), film-advance wind (film roll, case-study previous), instant-camera print motor (intro, postcard), autofocus beep (reveals, selections), flash-charge whine (contact screen), paper swoosh (journal), peg snap (unclipping), scratch, and a soft click on every other button. Toggle under Accessibility → Sounds.
 
-## Content to fill in — `js/content.js`
+## Content
 
-The designs use template copy in places, and the site keeps it rather than inventing details:
+`js/content.js` holds all text. Project, profile, experience and writing content comes from https://ashitata.framer.website/.
 
-- **Projects:** "Project Title", the short description and "Team details" (categories, role, duration and year come from the design).
-- **Case study:** stage 01 (Context) is the real content from the design and is used for every project. Stages 02–08 have template text.
-- **Profile:** "Degree Name / Institution Name", "Organisation Name / Role Title".
-- **Journal:** only "Designing for Joy" has body text. The other four show title, subtitle, date, read time and image.
-- **`CONTACT.linkedin`:** empty, so the button opens a LinkedIn people search for your name.
-- **`CONTACT.email`:** `ashita.taneja@gmail.com`, as printed on the Contact screen design.
-- **Resume:** drop the PDF at `assets/Ashita-Taneja-Resume.pdf`. Until then, Resume buttons become "Request Resume" (an email).
+- **Projects (Work):** 01 M.Des Thesis, 02 ClearCase, 03 Co-Bid, 04 Aangan, 05 Karnival BI. Each has the same eight stages (Context, Problem, Role, Research, Insights, Decisions, Outcome, Reflections). The thesis currently has only its Context stage (from the Figma design); add more stages to `PROJECTS[0].stages` as you write them.
+- **Photos per project / stage:** add `img: 'name'` (a file in `assets/img/`, `.jpg`) to a project or stage. Without one, projects show a typographic cover and stages use a text layout.
+- **Journal:** the six real posts, each linking to Medium or Substack. Add `body: ['paragraph', ...]` to show text inside the notebook.
+- **Contact:** taneja.ashita@gmail.com, LinkedIn and the resume on Google Drive, all from your site.
 
 ## Assets
 

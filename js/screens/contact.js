@@ -3,13 +3,17 @@ import { h, title, deco, icon, esc, logo, announce, reducedMotion } from '../ui.
 import { play } from '../sound.js';
 import { CONTACT } from '../content.js';
 import { store } from '../state.js';
-import { resumeInfo } from '../resume.js';
+import { openCamera, grabFrame, askMotion, printPolaroid } from './polaroid.js';
 
 const OPTS = [ // clockwise from top
-  { id: 'email', label: 'Email', icon: 'mail', head: 'Email Me', line: CONTACT.email, cta: 'Send an Email', href: () => `mailto:${CONTACT.email}` },
-  { id: 'linkedin', label: 'LinkedIn', icon: 'linkedin', head: 'Find me on LinkedIn', line: 'Let’s connect professionally.', cta: 'Open LinkedIn', href: () => CONTACT.linkedin || CONTACT.linkedinFallback, ext: true },
-  { id: 'hello', label: 'Say Hello', icon: 'chat', head: 'Say Hello!', line: 'Got an idea, a question or just want to chat?', cta: 'Say Hello', href: () => `mailto:${CONTACT.email}?subject=${encodeURIComponent('Hello Ashita!')}` },
-  { id: 'resume', label: 'Resume', icon: 'doc', head: 'My Resume', line: 'Education, experience and skills in one place.', cta: 'Download Resume', resume: true },
+  { id: 'email', label: 'Email', icon: 'mail', head: 'Email Me', line: CONTACT.email, cta: 'Send an Email', href: () => `mailto:${CONTACT.email}`,
+    caption: 'Write to me!', linkLabel: 'Send an email', photo: 'palace' },
+  { id: 'linkedin', label: 'LinkedIn', icon: 'linkedin', head: 'Find me on LinkedIn', line: 'Let’s connect professionally.', cta: 'Open LinkedIn', href: () => CONTACT.linkedin, ext: true,
+    caption: 'Let’s connect!', linkLabel: 'Open LinkedIn', photo: 'park' },
+  { id: 'hello', label: 'Say Hello', icon: 'chat', head: 'Say Hello!', line: 'Got an idea, a question or just want to chat?', cta: 'Say Hello', href: () => `mailto:${CONTACT.email}?subject=${encodeURIComponent('Hello Ashita!')}`,
+    caption: 'Hello from me to you!', linkLabel: 'Say hello', photo: 'flowers' },
+  { id: 'resume', label: 'Resume', icon: 'doc', head: 'My Resume', line: 'Education, experience and skills in one place.', cta: 'View Resume', href: () => CONTACT.resume, ext: true,
+    caption: 'Here’s my resume', linkLabel: 'View resume', photo: 'sunset' },
 ];
 const P = (r, a) => [50 + r * Math.sin(a * Math.PI / 180), 50 - r * Math.cos(a * Math.PI / 180)];
 const quad = i => { const a0 = i * 90 - 45, a1 = i * 90 + 45, [x0, y0] = P(46, a0), [x1, y1] = P(46, a1), [x2, y2] = P(18, a1), [x3, y3] = P(18, a0); return `M${x0} ${y0}A46 46 0 0 1 ${x1} ${y1}L${x2} ${y2}A18 18 0 0 0 ${x3} ${y3}Z`; };
@@ -25,8 +29,7 @@ export async function render() {
     ${deco('burst', 'burst', 'left:52%;top:2%;transform:rotate(-10deg)')}
     <p class="note contact__tip tilt-r">Choose an option<br>from the dial!</p>
     <div class="cdial">
-      <svg class="cdial__arrows" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 26a50 50 0 0 1 16-16M76 92a50 50 0 0 0 16-16" fill="none" stroke="var(--c-paper)" stroke-width="2.2" stroke-linecap="round"/><path d="M5 22l3 6 5-3M88 78l4-4 1 6M21 7l5 1-2 5M78 95l-5-1 2-5" fill="none" stroke="var(--c-paper)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="cdial__face" role="radiogroup" aria-label="Contact options — use arrow keys or drag to turn the dial">
+      <div class="cdial__face" role="radiogroup" aria-label="Contact options, use arrow keys or drag to turn the dial">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="49" fill="var(--c-yellow)" stroke="var(--c-ink)" stroke-width="1.6"/>
           <circle cx="50" cy="50" r="46.5" fill="var(--c-ink)"/>
@@ -55,6 +58,7 @@ export async function render() {
       <span class="ccam__flash" aria-hidden="true"></span>
       ${deco('burst', 'burst', 'right:-6%;top:-4%;transform:rotate(15deg)')}
     </div>
+    <div class="pol-host" aria-live="polite"></div>
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);
 
@@ -63,18 +67,55 @@ export async function render() {
   const opts = [...el.querySelectorAll('.cdial__opt')];
   const screen = el.querySelector('.ccam__screen');
   const flash = el.querySelector('.ccam__flash');
+  const polHost = el.querySelector('.pol-host');
   let ringRot = i * 90;
 
   async function paintScreen() {
     const o = OPTS[i];
-    let href = o.href?.(), label = o.cta, dl = '', ext = o.ext ? ' target="_blank" rel="noopener"' : '';
-    if (o.resume) { const r = await resumeInfo(); href = r.href; label = r.label; dl = r.download ? ` download="${r.download}"` : ''; }
+    const ext = o.ext ? ' target="_blank" rel="noopener"' : '';
     screen.innerHTML = `<div class="ccam__content" data-k="${i}">
       ${icon(o.icon, 'ccam__icon')}
       <h2>${esc(o.head)}</h2>
       <p class="${o.id === 'email' ? 'ccam__email' : ''}">${esc(o.line)}</p>
-      <a class="btn btn--case ccam__cta" data-sound="shutter" href="${esc(href)}"${dl}${ext}>${esc(label)} ${icon('arrow-r')}${o.ext ? '<span class="sr-only"> (opens in a new tab)</span>' : ''}</a>
+      <div class="ccam__acts">
+        <button class="btn btn--case ccam__snap" type="button" data-sound="none">${icon('camera')} Take a photo</button>
+        <a class="ccam__direct" href="${esc(o.href())}"${ext}>${esc(o.cta)} ${icon('arrow-r')}${o.ext ? '<span class="sr-only"> (opens in a new tab)</span>' : ''}</a>
+      </div>
     </div>`;
+    screen.querySelector('.ccam__snap').addEventListener('click', snap);
+  }
+  // --- photo booth: selfie (with permission) or one of Ashita's photos, printed as a polaroid ---
+  let stream = null, pol = null, snapping = false;
+  const stopStream = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; };
+  async function snap() {
+    if (snapping) return; snapping = true;
+    const o = OPTS[i], k = i;
+    askMotion();                                          // must run inside the click (iOS)
+    pol?.destroy(); pol = null;
+    screen.innerHTML = `<div class="ccam__content"><p>Asking for your camera…</p><p class="ccam__small">Allow it for a selfie, or decline and I’ll print one of my photos.</p></div>`;
+    stream = await openCamera();
+    let src, selfie = false;
+    if (stream && k === i) {
+      screen.innerHTML = `<div class="ccam__finder"><video playsinline muted autoplay></video><span class="ccam__count" aria-live="assertive"></span></div>`;
+      const v = screen.querySelector('video'); v.srcObject = stream;
+      try { await v.play(); } catch { /* autoplay */ }
+      await new Promise(r => (v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true })));
+      const cnt = screen.querySelector('.ccam__count');
+      for (const n of ['3', '2', '1']) { cnt.textContent = n; play('tick'); await new Promise(r => setTimeout(r, reducedMotion() ? 200 : 700)); }
+      cnt.textContent = 'Smile!';
+      src = grabFrame(v); selfie = true; stopStream();
+    } else {
+      stopStream();
+      src = `assets/img/${o.photo}.jpg`;
+      screen.innerHTML = `<div class="ccam__content"><p>No camera? No problem.</p><p class="ccam__small">Here’s one of my photographs instead.</p></div>`;
+    }
+    play('shutter');
+    flash.classList.remove('is-on'); void flash.offsetWidth; flash.classList.add('is-on');
+    el.classList.add('has-pol');
+    pol = printPolaroid(polHost, { src, selfie, caption: o.caption, link: o.href(), linkLabel: o.linkLabel, external: !!o.ext });
+    pol.again.addEventListener('click', snap);
+    setTimeout(paintScreen, 900);
+    snapping = false;
   }
   function select(n, { sound = true, focus = false } = {}) {
     const prev = i;
@@ -91,6 +132,7 @@ export async function render() {
       if (sound && prev !== i) setTimeout(() => play('charge'), 120);
       flash.classList.remove('is-on'); void flash.offsetWidth; flash.classList.add('is-on');
       paintScreen();
+      if (prev !== i && pol) { pol.destroy(); pol = null; el.classList.remove('has-pol'); }
       if (prev !== i) announce(`${OPTS[i].label}: ${OPTS[i].head}`);
     }
     if (focus) opts[i].focus();
@@ -119,5 +161,5 @@ export async function render() {
   face.style.touchAction = 'none';
 
   select(i, { sound: false });
-  return { el, title: 'Contact' };
+  return { el, title: 'Contact', destroy() { stopStream(); pol?.destroy(); } };
 }

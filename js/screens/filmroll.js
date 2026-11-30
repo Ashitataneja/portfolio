@@ -16,11 +16,10 @@ export async function render({ photo }, { go }) {
     </header>
     ${deco('burst', 'burst', 'left:41%;top:3%;transform:rotate(-10deg)')}
     <p class="note filmroll__note">A glimpse into<br>some special memories.</p>
-    <div class="film" role="region" aria-roledescription="film roll" aria-label="${esc(MEMORY_LABEL)} — ${PHOTOS.length} frames">
+    <div class="film" role="region" aria-roledescription="film roll" aria-label="${esc(MEMORY_LABEL)}, ${PHOTOS.length} photographs">
       ${holes(40)}
       <ol class="film__track">${PHOTOS.map((p, k) => `
-        <li class="film__cell"><button class="film__frame" type="button" data-sound="none" data-k="${k}" aria-label="Frame ${String(k + 1).padStart(2, '0')}: ${esc(p.alt)}">
-          <span class="film__num" aria-hidden="true">${String(k + 1).padStart(2, '0')} ▶</span>
+        <li class="film__cell"><button class="film__frame" type="button" data-sound="none" data-k="${k}" aria-label="${esc(p.alt)}">
           ${img(p.img, '')}</button></li>`).join('')}</ol>
       ${holes(40)}
       <button class="icon-btn film__nav film__nav--l" type="button" data-sound="none" aria-label="Previous frame">${icon('chev-l')}</button>
@@ -28,40 +27,42 @@ export async function render({ photo }, { go }) {
     </div>
     <p class="filmroll__caption sr-only"></p>
     <a class="btn btn--sm filmroll__back" href="#/archive">${icon('arrow-l')} Back to gallery</a>
-    <p class="filmroll__label btn btn--primary btn--lg" aria-hidden="true">${icon('pin')} ${esc(MEMORY_LABEL)} <span class="filmroll__count"></span></p>
+    <p class="filmroll__label btn btn--primary btn--lg" aria-hidden="true">${icon('pin')} ${esc(MEMORY_LABEL)}</p>
     <div class="stripes stripes--br" aria-hidden="true"></div>
   </section>`);
 
   const track = el.querySelector('.film__track');
   const frames = [...el.querySelectorAll('.film__frame')];
   const cap = el.querySelector('.filmroll__caption');
+  const navL = el.querySelector('.film__nav--l'), navR = el.querySelector('.film__nav--r');
 
   function show(n, announceIt = true) {
-    if (announceIt) play('wind');
-    i = (n + PHOTOS.length) % PHOTOS.length;
+    if (announceIt) play('photo');
+    i = Math.max(0, Math.min(PHOTOS.length - 1, n));                 // the roll has a beginning and an end
+    navL.disabled = i === 0; navR.disabled = i === PHOTOS.length - 1;
     frames.forEach((f, k) => { f.classList.toggle('is-active', k === i); f.setAttribute('aria-current', k === i); });
     const f = frames[i];
     // centre the active frame inside the film
     const film = el.querySelector('.film');
     const offset = f.parentElement.offsetLeft + f.parentElement.offsetWidth / 2 - film.clientWidth / 2;
     track.style.transform = `translateX(${-Math.max(0, offset)}px)`;
-    el.querySelector('.filmroll__count').textContent = `· ${String(i + 1).padStart(2, '0')}/${String(PHOTOS.length).padStart(2, '0')}`;
-    cap.innerHTML = `<b>Frame ${String(i + 1).padStart(2, '0')} / ${String(PHOTOS.length).padStart(2, '0')}</b> — ${esc(PHOTOS[i].alt)}. <span class="filmroll__hint">Click the frame to view it full size.</span>`;
+    
+    cap.textContent = `Photo ${i + 1} of ${PHOTOS.length}: ${PHOTOS[i].alt}.`;
     store.set({ archivePhoto: PHOTOS[i].id });
     history.replaceState(null, '', `#/archive/${PHOTOS[i].id}`);
     if (announceIt) announce(`Frame ${i + 1} of ${PHOTOS.length}: ${PHOTOS[i].alt}`);
   }
   frames.forEach((f, k) => f.addEventListener('click', () => (k === i ? lightbox() : show(k))));
-  el.querySelector('.film__nav--l').addEventListener('click', () => show(i - 1));
-  el.querySelector('.film__nav--r').addEventListener('click', () => show(i + 1));
+  navL.addEventListener('click', () => { if (i > 0) show(i - 1); });
+  navR.addEventListener('click', () => { if (i < PHOTOS.length - 1) show(i + 1); });
   el.querySelector('.film').addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); frames[i].focus(); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); frames[i].focus(); }
+    if (e.key === 'ArrowRight' && i < PHOTOS.length - 1) { e.preventDefault(); show(i + 1); frames[i].focus(); }
+    if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); show(i - 1); frames[i].focus(); }
   });
   // swipe on touch
   let sx = null;
   track.addEventListener('pointerdown', e => { sx = e.clientX; });
-  track.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 50) show(i + (e.clientX < sx ? 1 : -1)); sx = null; });
+  track.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 50) { const n = i + (e.clientX < sx ? 1 : -1); if (n >= 0 && n < PHOTOS.length) show(n); } sx = null; });
 
   function lightbox() {
     play('shutter');
@@ -82,7 +83,11 @@ export async function render({ photo }, { go }) {
   addEventListener('resize', onResize);
   return {
     el, title: 'Memory film roll',
-    mounted() { track.style.transition = 'none'; show(i, false); requestAnimationFrame(() => { track.style.transition = ''; }); },
+    mounted() {
+      track.style.transition = 'none'; show(i, false); requestAnimationFrame(() => { track.style.transition = ''; });
+      if (store.get().filmArrive && !reducedMotion()) { el.querySelector('.film').classList.add('is-arriving'); play('wind'); }
+      store.set({ filmArrive: false });
+    },
     destroy() { removeEventListener('resize', onResize); },
   };
 }

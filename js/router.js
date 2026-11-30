@@ -35,7 +35,7 @@ async function resolve() {
     if (!view.noEnter) view.el.classList.add('screen-enter');
     current = view;
     window.scrollTo(0, view.scrollTo ?? 0);
-    document.title = (view.title ? view.title + ' — ' : '') + 'Ashita Taneja';
+    document.title = (view.title ? view.title + ' · ' : '') + 'Ashita Taneja';
     view.mounted?.();
     // Move focus to the screen heading for keyboard and screen-reader users
     const focusTarget = view.el.querySelector('[data-autofocus]') || view.el.querySelector('h1') ;
