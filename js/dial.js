@@ -36,7 +36,7 @@ export function navDial({ variant = 'home', onOpen }) {
       }).join('')}
     </div>
     ${variant === 'home'
-      ? `<div class="dial__center dial__center--portrait"><img src="assets/img/portrait_home.jpg" alt="Portrait of Ashita Taneja smiling" decoding="async"></div>`
+      ? `<div class="dial__center dial__center--portrait"><img src="assets/img/ashita_illustration.png" alt="Illustration of Ashita Taneja smiling" decoding="async"></div>`
       : `<button class="dial__center dial__center--lens" type="button" data-sound="none" aria-label="Open selected destination"><span></span></button>`}
   </div>`);
 

@@ -977,3 +977,7 @@ html, body { overflow-x: clip; }
 .pol-host__x { position: absolute; right: 20px; top: 20px; }
 .pile__fly { padding: 0 !important; border: 0; box-shadow: none; transform-origin: center; }
 .pile.is-lifting .pile__item:not(.is-lifted) { filter: none; }
+/* Home dial: illustrated portrait */
+.dial__center--portrait { background: var(--c-cream); }
+.dial__center--portrait img { object-fit: cover; object-position: 50% 18%; transform: scale(1.18) translateY(6%); }
+.home__hi { right: calc(var(--tr) + 1%); top: 7%; }
