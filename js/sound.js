@@ -67,10 +67,12 @@ const S = {
 Object.assign(S, { print: S.shutter, iris: () => {}, whoosh: S.photo, charge: S.focus });
 
 let lastScratch = 0;
+const lastAt = {};
 export function play(name, ...args) {
   if (!enabled() || !S[name]) return;
   if (!ac()) return;
   if (name === 'scratch') { const n = performance.now(); if (n - lastScratch < 55) return; lastScratch = n; }
+  { const n = performance.now(); if (n - (lastAt[name] || 0) < (name === 'shutter' ? 350 : 40)) return; lastAt[name] = n; }
   try { S[name](...args); } catch { /* ignore */ }
 }
 
@@ -81,5 +83,6 @@ addEventListener('click', e => {
     if (t?.dataset.sound && t.dataset.sound !== 'none') play(t.dataset.sound);
     return;
   }
+  if (t.matches('a[href^="#/"]')) return;     // page changes get the camera shutter instead
   play('click');
 }, true);

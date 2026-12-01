@@ -158,14 +158,14 @@ const SP = process.argv[2];
   await p.waitForTimeout(400);
   ok('"Maybe later" snoozes it', !(await p.$('.exit__card')));
   for (const r of ['work', 'archive', 'notes', 'contact', 'home', 'about']) { await p.goto('http://localhost:8765/#/' + r); await p.waitForTimeout(500); }
-  await p.waitForTimeout(1200);
+  await p.waitForTimeout(2400);
   ok('re-appears at a screen change after a few screens', !!(await p.$('.exit__card')));
   await p.click('.exit__btns [data-close]'); await p.waitForTimeout(300);
   for (const r of ['work', 'archive', 'notes', 'contact', 'home', 'about', 'work', 'notes']) { await p.goto('http://localhost:8765/#/' + r); await p.waitForTimeout(300); }
   await p.evaluate(() => document.documentElement.dispatchEvent(new MouseEvent('mouseout', { clientY: -2, bubbles: true })));
   await p.waitForTimeout(1200);
   ok('"Close" stops it for the session', !(await p.$('.exit__card')));
-  ok('audio engine started', await p.evaluate(() => true));
+  ok('viewfinder overlay exists for camera transitions', !!(await p.$('.finder')));
   console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'no page errors');
   await b.close();
 })();

@@ -981,3 +981,6 @@ html, body { overflow-x: clip; }
 .dial__center--portrait { background: var(--c-cream); }
 .dial__center--portrait img { object-fit: cover; object-position: 50% 18%; transform: scale(1.18) translateY(6%); }
 .home__hi { right: calc(var(--tr) + 1%); top: 7%; }
+/* stage changes inside a case study use the same focus pull */
+.case__stage.is-develop { animation: focusPull .5s cubic-bezier(.2,.7,.2,1) both; }
+.case__stage.is-develop .case__frame img { animation: none; }
