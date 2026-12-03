@@ -7,7 +7,7 @@ const routes = [];
 let current = null, navToken = 0, currentKey = null;
 
 // How "deep" each screen sits. Going deeper zooms the lens in; going back zooms out.
-const DEPTH = { intro: 0, home: 1, navigate: 1, work: 2, archive: 2, journal: 2, about: 2, contact: 2, postcard: 2,
+const DEPTH = { intro: 0, home: 1, navigate: 1, booth: 2, work: 2, archive: 2, journal: 2, about: 2, contact: 2, postcard: 2,
   project: 3, filmroll: 3, article: 3, profile: 3, 'postcard-preview': 3, overview: 4, case: 5 };
 const direction = (from, to) => (DEPTH[to] ?? 2) > (DEPTH[from] ?? 2) ? 'in' : (DEPTH[to] ?? 2) < (DEPTH[from] ?? 2) ? 'out' : 'side';
 

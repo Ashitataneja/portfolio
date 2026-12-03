@@ -33,8 +33,8 @@ const SP = process.argv[2];
   ok('contact -> Say Hello mailto', /^mailto:taneja\.ashita@gmail\.com\?subject=/.test(await p.getAttribute('.ccam__direct', 'href')));
   // navigate screen via home camera
   await p.goto('http://localhost:8765/#/navigate'); await p.waitForTimeout(900);
-  await p.click('.dial__center--lens'); await p.waitForTimeout(1500);
-  ok('navigate lens opens remembered selection (Contact)', (await hash()) === '#/contact');
+  await p.waitForTimeout(200);
+  ok("old navigate link opens the photo booth", (await hash()) === "#/booth");
   await p.goto('http://localhost:8765/#/work'); await p.waitForTimeout(900);
   // 06-08 work → unclip → project
   await p.click('.hang[data-id="03"]'); await p.waitForTimeout(3400);
@@ -149,6 +149,14 @@ const SP = process.argv[2];
   await p.removeLocatorHandler(exitLoc);
   await p.evaluate(() => { const k = 'at-portfolio:session'; const s = JSON.parse(sessionStorage.getItem(k)); Object.assign(s, { exitCount: 0, exitBlocked: false, navCount: 0, exitNextAt: null }); sessionStorage.setItem(k, JSON.stringify(s)); });
   await p.reload(); await p.waitForTimeout(800);
+  // photo booth (camera button on Home)
+  await p.goto('http://localhost:8765/#/booth'); await p.waitForTimeout(900);
+  await p.click('[data-me]'); await p.waitForTimeout(400);
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300);
+  ok('booth: arrow keys change filter', /Puppy/.test(await p.textContent('.booth__name')));
+  await p.click('.booth__shutter'); await p.waitForSelector('.booth-result', { timeout: 6000 });
+  ok('booth: photo taken with download', !!(await p.$('.booth-result [data-dl]')));
+  await p.click('.booth-result [data-again]'); await p.waitForTimeout(300);
   // 19 exit intent: crossing the top edge
   await p.evaluate(() => document.documentElement.dispatchEvent(new MouseEvent('mouseout', { clientY: -2, bubbles: true, relatedTarget: null })));
   await p.waitForTimeout(600);

@@ -19,7 +19,7 @@ Then open http://localhost:8080. To deploy, upload the folder as-is to Netlify, 
 |---|---|---|---|
 | 01–03 | `#/` | image 62, 63, 64 | Aperture opens → zoom through the lens → camera prints a photo. Waits for a click, then the photo slides out and expands into Home. |
 | 04 | `#/home` | image 65 | Rotary dial: drag, arrow keys, curved-arrow buttons, or click a label (it rotates under the pointer, then opens). |
-| 05 | `#/navigate` | image 66 | Opened from the camera sticker on Home. Same dial; the centre lens opens the selection. |
+| 05 | `#/booth` | image 66 | Camera button on Home opens a photo booth: live camera (or Ashita's photo), Snapchat-style filter circles, middle ring is the shutter, AT logo on every photo, download. |
 | 06–07 | `#/work` | image 67, 68 | One clothesline of 5 projects. Click → the peg's jaws open, the photo drops, flies forward and a new peg clips it to the line ("Project unclipped!"). |
 | 08 | `#/work/:id` | image 69 | Enter case study (goes straight to the stages; remembers your stage), the 8-stage list, Back to work at the top. |
 | 09 | `#/work/:id/overview` | — | Old link; forwards into the case study. |

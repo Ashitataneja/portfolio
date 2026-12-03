@@ -15,7 +15,7 @@ const spread = a => {
   </div>
   <div class="nb__right">
     <p class="sheet__sub">${esc(a.subtitle)}</p>
-    ${(a.body || []).map(t => `<p class="sheet__p">${esc(t)}</p>`).join('')}
+    <div class="sheet__excerpt">${(a.body || []).map(t => `<p class="sheet__p">${esc(t)}</p>`).join('')}</div>
     <a class="btn btn--primary sheet__read" href="${esc(a.url)}" target="_blank" rel="noopener">Read the full post on ${esc(a.source)} ${icon('arrow-r')}<span class="sr-only"> (opens in a new tab)</span></a>
     ${next ? `<a class="sheet__turn sheet__turn--next" href="#/notes/${next.slug}" data-dir="1" data-sound="none">Next ${icon('arrow-r')}<span class="sr-only">: ${esc(next.title)}</span></a>` : ''}
   </div>`;
