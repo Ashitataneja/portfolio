@@ -22,9 +22,9 @@ export async function render({ photo }, { go }) {
         <li class="film__cell"><button class="film__frame" type="button" data-sound="none" data-k="${k}" aria-label="${esc(p.alt)}">
           ${img(p.img, '')}</button></li>`).join('')}</ol>
       ${holes(40)}
-      <button class="icon-btn film__nav film__nav--l" type="button" data-sound="none" aria-label="Previous frame">${icon('chev-l')}</button>
-      <button class="icon-btn film__nav film__nav--r" type="button" data-sound="none" aria-label="Next frame">${icon('chev-r')}</button>
     </div>
+    <div class="film__ctrls"><button class="icon-btn film__nav film__nav--l" type="button" data-sound="none" aria-label="Previous frame">${icon('chev-l')}</button>
+      <button class="icon-btn film__nav film__nav--r" type="button" data-sound="none" aria-label="Next frame">${icon('chev-r')}</button></div>
     <p class="filmroll__caption sr-only"></p>
     <a class="btn btn--sm filmroll__back" href="#/archive">${icon('arrow-l')} Back to gallery</a>
     <p class="filmroll__label btn btn--primary btn--lg" aria-hidden="true">${icon('pin')} ${esc(MEMORY_LABEL)}</p>

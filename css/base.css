@@ -42,6 +42,15 @@
   --gutter: clamp(16px, 3vw, 44px);
   --bar-h: 10px;
   --text-scale: 1;
+  /* Type system: six sizes, three weights. Everything readable is at least 14px. */
+  --fs-display: clamp(48px, min(6.6vw, 11vh), 120px);   /* screen titles (Titan One) */
+  --fs-h2: clamp(22px, 1.9vw, 32px);                     /* section headings, 800 */
+  --fs-h3: clamp(17px, 1.35vw, 22px);                    /* card titles, 800 */
+  --fs-body: clamp(16px, 1.1vw, 19px);                   /* paragraphs, 500, lh 1.55 */
+  --fs-small: clamp(14px, .95vw, 16px);                  /* supporting text, 500-600 */
+  --fs-label: clamp(13px, .85vw, 14px);                  /* buttons, tags, labels, 800 uppercase */
+  /* Spacing: one 8-point scale */
+  --s1: 8px; --s2: 12px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px; --s7: 64px;
   --brightness: 1;
   --tr: calc(var(--gutter) + 62px); /* top-right offset that clears the accessibility button */
   --grid-size: clamp(56px, 5.2vw, 88px);

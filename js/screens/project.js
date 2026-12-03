@@ -19,7 +19,6 @@ export async function render({ id }, { go }) {
       ${starburst(p.year, 'project__year')}
     </figure>
     <div class="project__info">
-      <p class="project__num" aria-hidden="true">${p.id}</p>
       ${title(p.title, { id: 'proj-h', cls: 'project__title' })}
       <p class="tag project__cat">${esc(p.category)}</p>
       <p class="project__desc">${esc(p.description)}</p>

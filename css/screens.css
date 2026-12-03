@@ -984,3 +984,87 @@ html, body { overflow-x: clip; }
 /* stage changes inside a case study use the same focus pull */
 .case__stage.is-develop { animation: focusPull .5s cubic-bezier(.2,.7,.2,1) both; }
 .case__stage.is-develop .case__frame img { animation: none; }
+
+/* =========================================================
+   v5 Type system + spacing pass (single source of sizes)
+   ========================================================= */
+.title { font-size: calc(var(--fs-display) * var(--text-scale, 1)); }
+.home__name { font-size: calc(clamp(56px, min(8.6vw, 15vh), 160px) * var(--text-scale, 1)) !important; }
+/* body copy */
+.home__intro p:not(.home__tag), .project__desc, .overview__card > p, .case__lead, .case__lead-card, .sheet__p, .exit__q + *, .pc p, .pc__item p {
+  font-size: calc(var(--fs-body) * var(--text-scale, 1)); font-weight: 500; line-height: 1.55; }
+.home__tag, .case__sub, .nb__right .sheet__sub, .overview__card h2, .case__card h2, .ccam__content h2 { font-size: calc(var(--fs-h2) * var(--text-scale, 1)); font-weight: 800; line-height: 1.2; }
+.cs-points b, .cs-stats strong, .entry__txt b, .tile__title, .pc__item b, .hang .cap b { font-size: calc(var(--fs-h3) * var(--text-scale, 1)); font-weight: 800; line-height: 1.25; }
+.cs-points span, .cs-stats span, .cs-facts span, .entry__txt span, .tile__sub, .tile__note, .pc__item span, .hang .cap span,
+.ccam__content p, .project__meta span, .overview__meta span, .cs-evidence, .cs-tags li, .sheet__meta, .pol__hint { font-size: calc(var(--fs-small) * var(--text-scale, 1)); line-height: 1.5; }
+.btn, .tag, .pill, .case__chip, .dial__label b, .cdial__opt b, .entry__txt small, .project__meta small, .overview__meta small, .cs-facts b, .finder__read { font-size: calc(var(--fs-label) * var(--text-scale, 1)); }
+.btn--lg { font-size: calc(clamp(14px, 1vw, 17px) * var(--text-scale, 1)); padding: .85em 1.6em; }
+.btn--sm { min-height: 40px; padding: .55em 1.1em; }
+.btn svg, .tag svg, .pill svg { width: 1.25em; height: 1.25em; }
+.icon-btn svg { width: 48%; height: 48%; }
+.note { font-size: calc(var(--fs-small) * var(--text-scale, 1)) !important; font-weight: 700; padding: var(--s3) var(--s4); }
+/* consistent card padding + rhythm */
+.case__card-body, .overview__card, .pc { padding-left: var(--s4); padding-right: var(--s4); }
+.cs-points { gap: var(--s3); } .cs-points li + li { padding-top: var(--s3); }
+.cs-stats li + li { padding-top: var(--s3); }
+.project__info > * + *, .overview__text > * + * { margin-top: var(--s4); }
+.project__info .project__title { margin-top: var(--s1); }
+/* Home dial portrait: head inside the circle, braid spills over the edge */
+.dial__center--portrait { overflow: visible !important; background: none !important; border: 0 !important; width: 48%; }
+.pp__clip { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #fff; border: var(--line-thick) solid var(--c-ink); box-shadow: 0 0 0 8px var(--c-cream), 0 0 0 calc(8px + var(--line)) var(--c-ink); }
+.dial__center--portrait img { position: absolute; left: -6%; top: 7%; width: 112%; height: auto; max-width: none; object-fit: contain; transform: none !important; }
+.pp__clip img { left: calc(-6% - var(--line-thick)); top: calc(7% - var(--line-thick)); }
+.pp__pop { clip-path: inset(80% 0 0 0); pointer-events: none; z-index: 2; }
+.dial__center--portrait img { left: -20%; top: 0%; width: 140%; }
+.pp__clip img { left: calc(-20% - var(--line-thick)); top: calc(0% - var(--line-thick)); }
+.pp__pop { clip-path: inset(76% 0 0 0); }
+.dial__center--portrait img { left: -11%; top: -3%; width: 122%; }
+.pp__clip img { left: calc(-11% - var(--line-thick)); top: calc(-3% - var(--line-thick)); }
+.pp__pop { clip-path: inset(78% 0 0 0); }
+/* Work cards: number cover, readable caption with room to breathe */
+.cover { display: grid; place-items: center; position: relative; }
+.cover b { font-family: var(--f-display); font-size: calc(clamp(44px, 5vw, 86px) * var(--text-scale, 1)) !important; line-height: 1; color: var(--c-paper); -webkit-text-stroke: .06em var(--c-ink); paint-order: stroke fill; text-shadow: .05em .06em 0 var(--c-ink); }
+.cover__glyph { position: absolute; right: 8%; bottom: 8%; width: 22%; height: auto; aspect-ratio: 1; color: var(--c-ink); opacity: .85; }
+.line--n5 .hang__card { padding: 6% 6% 0; }
+.hang .cap { padding: var(--s3) 2px var(--s3); display: grid; gap: 6px; }
+.hang .cap b { font-size: calc(clamp(16px, 1.25vw, 21px) * var(--text-scale, 1)) !important; }
+.hang .cap span { font-size: calc(clamp(13px, .95vw, 16px) * var(--text-scale, 1)) !important; font-weight: 600; line-height: 1.35; opacity: .85; }
+.hang.is-sel:not(.is-hi) .hang__card { box-shadow: 6px 8px 0 color-mix(in srgb, var(--c-ink) 35%, transparent); }
+.line--n5 .line__item { width: min(18.6%, 56vh) !important; }
+.work .line--n5 { margin-top: clamp(40px, 13vh, 150px) !important; }
+.work__arrow { bottom: calc(var(--bar-h) + 80px); }
+/* the photo that travels during unclip: identical proportions to the hanging card, solid, scaled as one piece */
+.unclip__card { font-size: inherit !important; opacity: 1 !important; filter: none !important; transform-origin: 50% 0 !important; }
+.unclip__card.polaroid { background: var(--c-paper) !important; }
+.unclip__card .cap { padding: var(--s3) 2px var(--s3) !important; }
+.unclip.is-on { background-color: var(--c-bg); }
+/* v6 covers: name as the picture, handwritten category underneath */
+.cover { display: grid !important; place-content: center; justify-items: center; gap: .35em; padding: 10% 8%; }
+.cover b { font-family: var(--f-display); color: var(--c-ink) !important; -webkit-text-stroke: 0 !important; text-shadow: none !important;
+  font-size: calc(clamp(20px, 1.9vw, 34px) * var(--text-scale, 1)) !important; line-height: 1.05; text-align: center; }
+.cover__glyph { position: static !important; width: clamp(28px, 2.4vw, 42px) !important; height: clamp(28px, 2.4vw, 42px) !important; opacity: 1 !important; color: var(--c-ink); }
+.cover--hot b, .cover--hot .cover__glyph { color: var(--c-paper) !important; }
+.project__card .ph .cover b, .overview__visual .ph .cover b { font-size: calc(clamp(36px, 4vw, 72px) * var(--text-scale, 1)) !important; }
+.project__card .cover__glyph, .overview__visual .cover__glyph { width: clamp(44px, 4vw, 72px) !important; height: clamp(44px, 4vw, 72px) !important; }
+.hang .cap--hand { display: block; padding: var(--s2) 4px var(--s3) !important; font-family: var(--f-hand); font-weight: 700; color: var(--c-ink);
+  font-size: calc(clamp(18px, 1.45vw, 25px) * var(--text-scale, 1)) !important; line-height: 1.1; text-align: center; transform: rotate(-1.5deg); }
+.hang .cap--hand { min-height: calc(2.2em + var(--s2) + var(--s3)); display: grid; place-items: center; }
+.unclip__card .cap--hand { font-family: var(--f-hand); font-weight: 700; text-align: center; display: grid; place-items: center; transform: rotate(-1.5deg); }
+/* Film roll: arrows live beside the roll's label, never on top of a photo */
+.film__ctrls { position: absolute; left: 50%; bottom: calc(var(--bar-h) + 22px); translate: -50% 0; z-index: 9; display: flex; justify-content: space-between; align-items: center; width: min(560px, 80vw); pointer-events: none; }
+.film__ctrls .film__nav { position: static; transform: none; pointer-events: auto; }
+.film__ctrls .film__nav:hover { transform: scale(1.06); }
+.filmroll__label { bottom: calc(var(--bar-h) + 28px); }
+/* Contact: clear separation between the two actions */
+.ccam__acts { gap: var(--s3); margin-top: var(--s3); }
+.ccam__direct { padding: 6px 4px; text-decoration: underline; text-underline-offset: 4px; font-size: calc(var(--fs-small) * var(--text-scale, 1)); }
+/* About: tag sits under the title, never over a tile; whole screen fits one fold */
+.about__head { margin-top: clamp(18px, 2.4vh, 40px); }
+.about__head .title { font-size: calc(clamp(44px, min(6vw, 9.5vh), 110px) * var(--text-scale, 1)); }
+.about__tag { position: relative !important; left: auto !important; bottom: auto !important; display: inline-block; margin: var(--s2) 0 0 12%; }
+.tiles { margin-top: clamp(16px, 3vh, 36px) !important; width: min(74%, 106vh) !important; gap: clamp(14px, 2.4vh, 30px) clamp(18px, 2.4vw, 40px) !important; }
+.tile__media { aspect-ratio: 2.3; }
+.about { height: 100dvh; min-height: 600px; }
+.home { height: 100dvh; min-height: 600px; } @media (max-width: 900px) { .home, .about { height: auto; } }
+.home { overflow: hidden !important; max-height: 100dvh; } @media (max-width: 900px) { .home { max-height: none; } }
+@media (min-width: 901px) { .stage:has(> .home), .stage:has(> .about) { overflow: clip; height: 100dvh; } }

@@ -78,7 +78,7 @@ async function resolve() {
     root.classList.remove('vt-live'); f.classList.remove('is-on');
   } else {
     await swap();
-    if (current?.el?.classList.contains('screen-enter') && !reducedMotion()) {
+    if (!document.startViewTransition && current?.el?.classList.contains('screen-enter') && !reducedMotion()) {
       // Browsers without View Transitions still get the focus pull, plus the viewfinder.
       const f = viewfinder(); f.classList.add('is-on', 'is-solo'); play('shutter');
       setTimeout(() => f.classList.remove('is-on', 'is-solo'), 700);

@@ -6,6 +6,7 @@ let ctx = null, master = null;
 const enabled = () => store.get().a11y?.sound !== false;
 
 function ac() {
+  if (!ctx && navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;   // browsers block audio before the first gesture
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;

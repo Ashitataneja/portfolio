@@ -17,11 +17,10 @@ export async function render(_, { go }) {
         <p class="home__tag">${PROFILE.tagline}</p>
         <p>${PROFILE.intro}</p>
       </div>
-      ${deco('deco-cursor deco-cursor--w home__cursor', 'cursor', '')}
       <p class="home__hint">Rotate the dial or click a destination to explore.</p>
     </div>
     <div class="home__dial"></div>
-    <a class="home__cam" href="#/navigate" aria-label="Zoom into the navigation dial">
+    <a class="home__cam" href="#/navigate" aria-label="Open the photo booth">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-camera"/></svg>
     </a>
     <div class="checker home__checker" aria-hidden="true"></div>

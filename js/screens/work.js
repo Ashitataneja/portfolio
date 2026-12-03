@@ -24,7 +24,7 @@ const card = (p, i, n) => {
       ${clip(p.clip)}
       <span class="polaroid hang__card">
         <span class="ph">${projectVisual(p)}</span>
-        <span class="cap"><b>${p.id}. ${esc(p.title)}</b><span>${esc(p.category)}</span></span>
+        <span class="cap cap--hand">${esc(p.category)}</span>
       </span>
     </button>
   </li>`;
@@ -36,12 +36,14 @@ export async function landOn(fly, selector, cover) {
   for (let k = 0; k < 40 && !target; k++) { await new Promise(r => requestAnimationFrame(r)); target = document.querySelector(`#main ${selector}`); }
   if (!target) { fly.remove(); cover?.remove(); return; }
   target.style.visibility = 'hidden';
-  const a = fly.getBoundingClientRect(), b = target.getBoundingClientRect();
-  const rot = getComputedStyle(target.closest('figure') || target).transform;
+  // Re-anchor the flying card at its current box, then scale it (as one piece) onto the target box.
+  const a = fly.getBoundingClientRect(), b = target.getBoundingClientRect(), w0 = fly.offsetWidth;
+  fly.getAnimations().forEach(an => an.cancel());
+  Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', transformOrigin: '0 0', transform: `scale(${a.width / w0})` });
   await fly.animate([
-    { transform: getComputedStyle(fly).transform },
-    { transform: `translate(${b.left - a.left + (b.width - a.width) / 2}px, ${b.top - a.top + (b.height - a.height) / 2}px) scale(${b.width / a.width}) ${rot === 'none' ? '' : 'rotate(-6deg)'}` },
-  ], { duration: 450, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished;
+    { transform: `scale(${a.width / w0})` },
+    { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / w0})` },
+  ], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished;
   if (cover) { await cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished; cover.remove(); }
   target.style.visibility = '';
   fly.remove();
@@ -75,8 +77,9 @@ export async function render(_, { go }) {
     row.scrollTo({ left: li.offsetLeft - (row.clientWidth - li.offsetWidth) / 2, behavior: instant || reducedMotion() ? 'auto' : 'smooth' });
   };
   const prevA = el.querySelector('.work__arrow--l'), nextA = el.querySelector('.work__arrow--r');
-  let hi = Math.max(0, PROJECTS.findIndex(p => p.id === sel));
+  let hi = sel ? Math.max(0, PROJECTS.findIndex(p => p.id === sel)) : -1;
   const syncArrows = () => { prevA.disabled = hi <= 0; nextA.disabled = hi >= btns.length - 1; };
+  el.querySelector('.lines').addEventListener('mouseleave', () => btns.forEach(x => x.classList.remove('is-hi')));
   const highlight = (i, focus = true) => {
     hi = Math.max(0, Math.min(btns.length - 1, i));          // no wrapping: the ends are the ends
     btns.forEach((b, k) => b.classList.toggle('is-hi', k === hi));
@@ -86,7 +89,7 @@ export async function render(_, { go }) {
     syncArrows();
     announce(`${PROJECTS[hi].id}. ${PROJECTS[hi].title}, ${PROJECTS[hi].category}`);
   };
-  if (sel) btns[hi].classList.add('is-hi', 'is-sel');
+  // nothing is highlighted until the visitor points at, focuses or arrows to a project
   syncArrows();
   prevA.addEventListener('click', () => highlight(hi - 1, false));
   nextA.addEventListener('click', () => highlight(hi + 1, false));
@@ -125,24 +128,34 @@ export async function render(_, { go }) {
     stage.querySelector('.unclip__rope').style.top = (S - 30) + 'px';
     const peg = h(`<span class="unclip__peg" aria-hidden="true" style="--tilt:0deg">${clip(p.clip)}</span>`);
     Object.assign(peg.style, { left: innerWidth / 2 - pegW / 2 + 'px', top: S - pegH * 0.5 + 'px', width: pegW + 'px', height: pegH + 'px' });
+    // Freeze the card's exact geometry: it must look identical while it travels.
     const fly = cardEl.cloneNode(true);
     fly.classList.add('unclip__card');
-    Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
+    const cs = getComputedStyle(cardEl), ph = cardEl.querySelector('.ph').getBoundingClientRect();
+    const capCs = getComputedStyle(cardEl.querySelector('.cap'));
+    const w0 = cardEl.offsetWidth, h0 = cardEl.offsetHeight;
+    Object.assign(fly.style, { left: r.left + (r.width - w0) / 2 + 'px', top: r.top + (r.height - h0) / 2 + 'px', width: w0 + 'px', height: h0 + 'px', fontSize: cs.fontSize, padding: cs.padding });
+    Object.assign(fly.querySelector('.ph').style, { width: ph.width * w0 / r.width + 'px', height: (cardEl.querySelector('.ph').offsetHeight) + 'px', aspectRatio: 'auto' });
+    fly.querySelectorAll('.cap b, .cap span').forEach((n, k) => { const src = cardEl.querySelectorAll('.cap b, .cap span')[k]; n.style.fontSize = getComputedStyle(src).fontSize; n.style.whiteSpace = 'nowrap'; });
+    fly.querySelector('.cap').style.padding = capCs.padding;
     document.body.append(stage, fly, peg);
     b.classList.add('is-lifted');
     play('photo');
     stage.classList.add('is-on');
+    const k = W / w0;                                   // grow as one piece, so text keeps its layout
+    fly.style.transformOrigin = '50% 0';
     await fly.animate([
       { transform: `rotate(${p.tilt}deg)` },
-      { left: L + 'px', top: T + 'px', width: W + 'px', transform: 'rotate(-3deg)' },
+      { transform: `translate(${L + W / 2 - (r.left + r.width / 2)}px, ${T - (r.top + (r.height - h0) / 2)}px) scale(${k}) rotate(-3deg)` },
     ], { duration: 700, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).finished;
+    const base = `translate(${L + W / 2 - (r.left + r.width / 2)}px, ${T - (r.top + (r.height - h0) / 2)}px) scale(${k})`;
     peg.classList.add('is-in');
     play('snap');
     await wait(450);
     // 07b — the peg opens and releases the photo
     peg.classList.add('is-open');
     play('snap');
-    await fly.animate([{ top: T + 'px', transform: 'rotate(-3deg)' }, { top: T + 46 + 'px', transform: 'rotate(4deg)' }],
+    await fly.animate([{ transform: `${base} rotate(-3deg)` }, { transform: `${base} translateY(${46 / k}px) rotate(4deg)` }],
       { duration: 380, easing: 'cubic-bezier(.3,1.4,.6,1)', fill: 'forwards' }).finished;
     stage.querySelector('.unclip__bubble').classList.add('is-on');
     await wait(650);
@@ -153,5 +166,5 @@ export async function render(_, { go }) {
     await landOn(fly, '.project__card', stage);
     busy = false;
   }
-  return { el, title: 'Work', skipVT: true, mounted() { if (sel) scrollRowTo(btns[hi], true); } };
+  return { el, title: 'Work', skipVT: true, mounted() { if (sel && hi >= 0) scrollRowTo(btns[hi], true); } };
 }
