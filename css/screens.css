@@ -1142,3 +1142,13 @@ html, body { overflow-x: clip; }
 }
 @media (min-width: 901px) { .case__stage { column-gap: clamp(140px, 11vw, 190px) !important; } }
 @media (min-width: 901px) { .case__stage { column-gap: clamp(170px, 12.5vw, 210px) !important; } .case { padding-bottom: calc(var(--bar-h) + clamp(150px, 21vh, 196px)); } }
+
+/* Top-right row: every button shares the accessibility button's centre line and a fixed gap */
+:root { --tr-top: clamp(12px, 2.2vw, 28px); --tr-right: max(12px, calc(var(--gutter) - 8px)); --tr-size: 50px; --tr-gap: 12px; }
+.a11y-btn { top: var(--tr-top); right: var(--tr-right); width: var(--tr-size); height: var(--tr-size); }
+.intro__skip, .work__back, .overview__back, .about__skip, .profile__resume, .pchoose__count, .journal__all, .booth__back {
+  position: fixed !important; top: calc(var(--tr-top) + (var(--tr-size) - 44px) / 2) !important; right: calc(var(--tr-right) + var(--tr-size) + var(--tr-gap)) !important;
+  height: 44px; min-height: 44px !important; padding-top: 0 !important; padding-bottom: 0 !important; margin: 0 !important; display: inline-flex; align-items: center; box-sizing: border-box; z-index: 590; }
+.screen .work__back, .screen .overview__back, .screen .about__skip, .screen .profile__resume, .screen .pchoose__count, .screen .journal__all, .screen .booth__back { position: absolute !important; }
+.article .journal__back { position: absolute !important; top: calc(var(--tr-top) + 3px) !important; right: calc(var(--tr-right) + var(--tr-size) + var(--tr-gap) + 190px) !important; height: 44px; min-height: 44px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; }
+@media (max-width: 900px) { .article .journal__back { position: relative !important; top: auto !important; right: auto !important; } }
