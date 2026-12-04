@@ -1,6 +1,6 @@
 // Screen 14 — Journal: a notebook of fixed size. Closed → open; entries on the right page.
 import { h, title, icon, img, esc, logo, reducedMotion, announce, wait } from '../ui.js';
-import { ARTICLES, BLOG_URL } from '../content.js';
+import { ARTICLES } from '../content.js';
 import { store } from '../state.js';
 import { play } from '../sound.js';
 
@@ -9,8 +9,7 @@ export const journalHead = (h1 = true) => `
   <header class="journal__head">
     ${title('Journal', { tag: h1 ? 'h1' : 'p', id: h1 ? 'j-h' : '', cls: 'tilt-l' })}
     <p class="tag journal__tag">Ideas, thoughts and more.</p>
-  </header>
-  <a class="btn btn--sm journal__all" href="${BLOG_URL}" target="_blank" rel="noopener">All my writing ${icon('arrow-r')}<span class="sr-only"> (opens in a new tab)</span></a>`;
+  </header>`;
 
 /** Turns a page inside the notebook: a copy of `page` folds away at the spine (left edge). */
 export async function turnPage(page, dir = 1) {

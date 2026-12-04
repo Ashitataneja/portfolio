@@ -1208,3 +1208,5 @@ html, body { overflow-x: clip; }
 .case__stage.is-gallery .case__galhead { flex-wrap: nowrap; align-items: center; }
 .case__stage.is-gallery .case__title { font-size: calc(clamp(32px, min(3.8vw, 6.5vh), 66px) * var(--text-scale, 1)); white-space: nowrap; }
 .case__stage.is-gallery .case__sub { margin: 0; transform: rotate(-2deg); font-size: calc(var(--fs-h3) * var(--text-scale, 1)); max-width: none; }
+/* "All my writing" removed: the article's back link takes the standard top-right slot */
+.article .journal__back { right: calc(var(--tr-right) + var(--tr-size) + var(--tr-gap)) !important; }
