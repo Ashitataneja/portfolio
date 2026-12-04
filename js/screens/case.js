@@ -5,6 +5,7 @@ import { PROJECTS } from '../content.js';
 import { store } from '../state.js';
 import { play } from '../sound.js';
 import { celebrate } from './celebrate.js';
+import { galleryHTML, mountGallery } from './gallery.js';
 
 const apertureIcon = `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="var(--c-paper)" stroke="var(--c-ink)" stroke-width="6"/>${Array.from({ length: 6 }, (_, i) =>
   `<path transform="rotate(${i * 60})" d="M-6 -12 L 8 -42 A42 42 0 0 1 34 -24 L 12 -4 Z" fill="var(--c-ink)"/>`).join('')}<circle r="10" fill="var(--c-paper)"/></svg>`;
@@ -51,13 +52,20 @@ export async function render({ id, stage }, { go }) {
   const shutterBtn = el.querySelector('.case__shutter');
   let busy = false;
 
+  let unmountGal = null;
   function paint() {
     const s = STAGES[i];
+    unmountGal?.(); unmountGal = null;
     chips.forEach((c, k) => {
       c.classList.toggle('is-current', k === i);
       c.classList.toggle('is-done', k < i);
       k === i ? c.setAttribute('aria-current', 'step') : c.removeAttribute('aria-current');
     });
+    if (s.gallery) {
+      stageEl.className = 'case__stage is-gallery';
+      stageEl.innerHTML = `<div class="case__galhead">${title(`${String(i + 1).padStart(2, '0')}. ${s.name}`, { tag: 'h1', id: 'case-h', cls: 'case__title' })}${s.title ? `<p class="case__sub">${esc(s.title)}</p>` : ''}</div>${galleryHTML(s)}`;
+      unmountGal = mountGallery(stageEl, s);
+    } else {
     const body = stageBody(s);
     const visual = s.img ? `<figure class="cs-visual"><span class="case__frame">${img(s.img, `${s.name} stage visual`, 'loading="eager"')}</span></figure>` : '';
     stageEl.className = `case__stage ${body ? '' : 'is-single'} ${s.img ? 'has-img' : ''}`;
@@ -70,6 +78,7 @@ export async function render({ id, stage }, { go }) {
       </div>
       ${body || (s.lead && !s.img) ? `<article class="case__card"><span class="case__clip" aria-hidden="true"></span>
         <div class="case__card-body" tabindex="0" aria-label="${esc(s.name)} details">${body ? body : `<p class="case__lead-card">${esc(s.lead)}</p>`}</div></article>` : ''}`;
+    }
     const last = i === STAGES.length - 1;
     shutterBtn.querySelector('.sr-only').textContent = last ? `Finish the ${p.title} case study` : `Next stage: ${STAGES[i + 1].name}`;
     el.querySelector('.case__shutter-label').textContent = last ? 'Finish' : 'Next';
@@ -107,7 +116,7 @@ export async function render({ id, stage }, { go }) {
   });
   chips.forEach(c => c.addEventListener('click', e => { e.preventDefault(); goTo(+c.dataset.k, true); }));
   const onKey = e => {
-    if (e.target.closest('input, textarea') || document.querySelector('.modal-backdrop, .a11y:not([hidden])')) return;
+    if (e.target.closest('input, textarea, .gal') || document.querySelector('.modal-backdrop, .a11y:not([hidden])')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); goTo(i + 1, true); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(i - 1, false); }
     else if (/^[1-9]$/.test(e.key) && +e.key <= STAGES.length) goTo(+e.key - 1, true);
@@ -115,5 +124,5 @@ export async function render({ id, stage }, { go }) {
   document.addEventListener('keydown', onKey);
   paint();
 
-  return { el, title: `${STAGES[i].name}, ${p.title}`, destroy: () => document.removeEventListener('keydown', onKey) };
+  return { el, title: `${STAGES[i].name}, ${p.title}`, destroy: () => { unmountGal?.(); document.removeEventListener('keydown', onKey); } };
 }

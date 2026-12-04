@@ -37,7 +37,7 @@ export const NAV = [
    Add `img: 'filename'` (in assets/img, .jpg) to a project or stage
    when photographs are ready; covers fall back to a typographic card.
    ------------------------------------------------------------------ */
-export const STAGE_NAMES = ['Context', 'Problem', 'Role', 'Research', 'Insights', 'Decisions', 'Outcome', 'Reflections'];
+export const STAGE_NAMES = ['Context', 'Problem', 'Role', 'Research', 'Insights', 'Decisions', 'Walkthrough', 'Outcome', 'Reflections'];
 
 export const PROJECTS = [
   {
@@ -46,7 +46,7 @@ export const PROJECTS = [
     description: 'An independent tool that helps advertisers understand, fix and contest AI-driven ad rejections on Meta.',
     meta: [{ icon: 'user', label: 'Role', value: 'Solo Designer' }, { icon: 'calendar', label: 'Duration', value: '5 Months · May to Oct 2026' }],
     stages: [
-      { name: 'Context', img: 'cc_hero', title: 'A case-building tool for Meta advertisers.',
+      { name: 'Context', title: 'A case-building tool for Meta advertisers.',
         lead: 'An independent tool that helps advertisers understand, fix and contest AI-driven ad rejections on Meta; designed from 7 practitioner interviews and 2 rounds of usability testing.',
         facts: [{ icon: 'calendar', label: 'Timeline', value: '5 Months · May to Oct 2026' }, { icon: 'user', label: 'Role', value: 'Solo Designer' }, { icon: 'image', label: 'Platform', value: 'Mobile & Web' }],
         tags: ['UX Research', 'Interaction & Product Design', 'Usability Testing', 'Product Strategy'] },
@@ -64,7 +64,7 @@ export const PROJECTS = [
           { label: 'No live accounts', text: 'Practitioners talked me through real rejections while I reconstructed the screens.' },
           { label: 'Platforms won’t cooperate', text: 'No official API for appeal tickets, so every account change stays a user-approved step.' },
         ] },
-      { name: 'Research', img: 'cc_participants', title: 'Seven people who live with rejections every day.',
+      { name: 'Research', title: 'Seven people who live with rejections every day.',
         lead: 'Agency and brand side, India and international markets, Meta and Google specialists, with 5 to 14 years of experience.',
         points: [
           { label: 'Cognitive walkthroughs', text: '“Talk me through your last rejection”: where they looked, what was missing, what they did next.' },
@@ -73,14 +73,14 @@ export const PROJECTS = [
           { label: 'Synthesis', text: 'Affinity mapping in Figma, a 5-stage journey map and a trust-break analysis, 12 insights merged to 8.' },
         ],
         evidence: 'Ran 7 cognitive walkthroughs and interviews, audited 9 tools, and synthesised a journey map with 5 trust-break moments.' },
-      { name: 'Insights', img: 'cc_journey', title: 'Four patterns from the interviews.',
+      { name: 'Insights', title: 'Four patterns from the interviews.',
         points: [
           { n: '01', label: 'Diagnosis, not a label', text: 'All 7 described the same missing steps: identify the element, highlight it, suggest a replacement.' },
           { n: '02', label: 'Verdicts carry no authority', text: '6 of 7 had seen the same ad pass on resubmission, completely unchanged.' },
           { n: '03', label: 'AI to decode AI', text: 'Three participants already paste rejections into ChatGPT or Gemini to guess the trigger.' },
           { n: '04', label: 'Support depends on spend', text: 'Big budgets get account managers; small advertisers risk disablement with no path back.' },
         ] },
-      { name: 'Decisions', img: 'cc_directions', title: 'Each decision solved a specific failure.',
+      { name: 'Decisions', title: 'Each decision solved a specific failure.',
         lead: 'Each decision solved a specific failure from research or testing, and each one cost something.',
         points: [
           { label: 'One list. An appeal is a stage.', text: 'Every rejected ad lives in one table, with tabs for Needs action, In review and Resolved. Trade-off: no standalone appeals inbox.' },
@@ -88,7 +88,8 @@ export const PROJECTS = [
           { label: 'Recovery built on real causes', text: 'Bans mostly come from missing verification, shared logins and no two-factor; not repeat rejections. Recovery became a “why accounts get disabled” checklist.' },
         ],
         evidence: 'Designed two directions, a structured dashboard and an agentic flow, and took the winning model to high fidelity.' },
-      { name: 'Outcome', img: 'cc_final', title: 'A case-building tool, not another scanner.',
+      { name: 'Walkthrough', title: "From first rejection to recovered account.", galleryBg: 'cream', device: 'desktop', gallery: [{"img": "gal/cc1", "thumb": "gal/cc1_t", "name": "Onboarding", "caption": "Set campaign goals so ClearCase knows what is at stake."}, {"img": "gal/cc2", "thumb": "gal/cc2_t", "name": "Cases, needs action", "caption": "Every rejected ad in one table, sorted by what needs you now."}, {"img": "gal/cc3", "thumb": "gal/cc3_t", "name": "Side panel", "caption": "A disapproved ad, with the likely trigger and how sure ClearCase is."}, {"img": "gal/cc4", "thumb": "gal/cc4_t", "name": "Edit ad", "caption": "A suggested fix, made right on the ad copy."}, {"img": "gal/cc5", "thumb": "gal/cc5_t", "name": "Appeal: diagnosis", "caption": "Step 2 of 5: what broke, and the evidence for it."}, {"img": "gal/cc6", "thumb": "gal/cc6_t", "name": "Appeal: prepare", "caption": "Step 4 of 5: an evidence-backed appeal, ready to send."}, {"img": "gal/cc7", "thumb": "gal/cc7_t", "name": "Account recovery", "caption": "When an account is disabled: the real causes, step by step."}, {"img": "gal/cc8", "thumb": "gal/cc8_t", "name": "Evidence library", "caption": "Screenshots, documents and policy references, kept in one place."}] },
+      { name: 'Outcome', title: 'A case-building tool, not another scanner.',
         lead: 'ClearCase names the likely trigger, shows how sure it is, suggests a fix or builds an evidence-backed appeal, and guides account recovery.',
         stats: [
           { value: '3/3', label: 'Rated it clearer', text: 'All 3 round-2 testers rated it clearer than round 1.' },
@@ -111,7 +112,7 @@ export const PROJECTS = [
     description: 'A way for freelancers to stay in control while an AI agent negotiates their rates with a client’s agent.',
     meta: [{ icon: 'user', label: 'Role', value: 'Solo Designer' }, { icon: 'calendar', label: 'Duration', value: 'Sep to Oct 2026' }],
     stages: [
-      { name: 'Context', img: 'cobid_screens', title: 'The freelancer keeps the final say.',
+      { name: 'Context', title: 'The freelancer keeps the final say.',
         lead: 'Freelancers already use AI to set their prices. Soon an agent on their side will negotiate with the client’s agent. Co-bid is a prototype of that moment: a freelancer’s AI agent negotiates a rate with the client’s agent, and the freelancer keeps the final say.',
         facts: [{ icon: 'calendar', label: 'Timeline', value: 'Sep to Oct 2026' }, { icon: 'user', label: 'Role', value: 'Solo Designer' }, { icon: 'image', label: 'Focus', value: 'Interaction Design' }],
         tags: ['Research', 'Interaction Design', 'Prototype', 'Testing'] },
@@ -147,14 +148,15 @@ export const PROJECTS = [
           { n: '04', label: 'Twelve ranked findings', text: 'Round two surfaced twelve problems, ranked by severity from the agent’s pitch to the deal confirmation.' },
         ],
         evidence: 'Findings grouped into four headline patterns, then turned into six design principles.' },
-      { name: 'Decisions', img: 'cobid_reversal', title: 'Two ideas I liked did not survive contact with users.',
+      { name: 'Decisions', title: 'Two ideas I liked did not survive contact with users.',
         lead: 'Each change cost something, and I wrote the cost down.',
         points: [
           { label: 'Autopilot, not zero-touch', text: 'All six interviewees added a final approval, so even Autopilot ends in a human confirm.' },
           { label: 'One review, then undo', text: 'A long countdown felt stressful in testing. One review step plus a 10-second Undo replaced it.' },
           { label: 'Delegation chosen once', text: 'Delegation now lives on Send Request, so people set how involved the agent is in one place.' },
         ] },
-      { name: 'Outcome', img: 'cobid_negotiation', title: 'A 55-screen high-fidelity prototype.',
+      { name: 'Walkthrough', title: "Set limits, let the agents talk, keep the final say.", galleryBg: 'dark', device: 'desktop', gallery: [{"img": "gal/cb1", "thumb": "gal/cb1_t", "name": "Welcome", "caption": "Your agent negotiates. You confirm every deal."}, {"img": "gal/cb2", "thumb": "gal/cb2_t", "name": "Packages", "caption": "Set up what you sell before anything starts."}, {"img": "gal/cb3", "thumb": "gal/cb3_t", "name": "Board", "caption": "Open requests from clients, in one place."}, {"img": "gal/cb4", "thumb": "gal/cb4_t", "name": "Set limits", "caption": "A floor, a target and a negotiation style."}, {"img": "gal/cb5", "thumb": "gal/cb5_t", "name": "Negotiation", "caption": "Read the agents’ conversation in plain language."}, {"img": "gal/cb6", "thumb": "gal/cb6_t", "name": "Autopilot", "caption": "The agent replies inside your limits; you can step in any time."}, {"img": "gal/cb7", "thumb": "gal/cb7_t", "name": "Review and confirm", "caption": "One review screen before anything is final."}, {"img": "gal/cb8", "thumb": "gal/cb8_t", "name": "Deal confirmed", "caption": "Confirmed, with 10 seconds to undo."}, {"img": "gal/cb9", "thumb": "gal/cb9_t", "name": "Light theme", "caption": "The same board, in the light theme."}] },
+      { name: 'Outcome', title: 'A 55-screen high-fidelity prototype.',
         lead: 'Five stages: set your limits, send a request, let the agents negotiate, review, and confirm. Built with a design system in dark and light themes.',
         points: [
           { label: 'Set your limits', text: 'Before anything starts, you set a floor, a target and the style of negotiation. The agent works inside those limits.' },
@@ -177,7 +179,7 @@ export const PROJECTS = [
     description: 'A family app shaped like an Indian village courtyard, helping people aged 40 to 60 stay close to family who live far away.',
     meta: [{ icon: 'user', label: 'Role', value: 'Solo Researcher & Designer' }, { icon: 'calendar', label: 'Duration', value: '4 Months' }],
     stages: [
-      { name: 'Context', img: 'ag_welcome', title: 'आँगन means courtyard.',
+      { name: 'Context', title: 'आँगन means courtyard.',
         lead: 'Aangan is a family reconnection app born from IIT Jodhpur research. The courtyard is the place where Indian families once gathered without agenda. Aangan tries to recreate that feeling on a phone screen.',
         facts: [{ icon: 'calendar', label: 'Timeline', value: '4 Months' }, { icon: 'user', label: 'Role', value: 'Solo Researcher & Designer' }, { icon: 'image', label: 'Platform', value: 'Mobile App' }],
         tags: ['UX Research', 'Interaction Design', 'Visual & Motion Design', 'Research Synthesis'] },
@@ -203,26 +205,27 @@ export const PROJECTS = [
           { label: 'Contextual observation', text: 'Watched elders navigate WhatsApp, video calls and photo-sharing, noting where they froze, misread intent, or quietly gave up.' },
           { label: 'Synthesis', text: 'Affinity mapping, journey mapping, 3 core insight themes, 8 design principles, and 1 north star: presence over content.' },
         ] },
-      { name: 'Insights', img: 'ag_home', title: 'Presence over content.',
+      { name: 'Insights', title: 'Presence over content.',
         points: [
           { n: '01', label: 'Presence, not content', text: 'Families don’t want to know what someone is doing. They want to know someone is there.' },
           { n: '02', label: 'Elder anxiety around tech', text: 'Every elder we spoke to was terrified of doing the wrong thing, pressing the wrong button, being left on read.' },
           { n: '03', label: 'Shared rituals over messages', text: 'Lighting a diya together. Making chai at the same time. Rituals carry more emotional weight than direct conversation.' },
           { n: '04', label: 'Video calls feel performative', text: '“It feels like a press conference.” Families felt they had to perform togetherness on camera.' },
         ] },
-      { name: 'Decisions', img: 'ag_mandir', title: 'Three calls that shaped Aangan.',
+      { name: 'Decisions', title: 'Three calls that shaped Aangan.',
         points: [
           { label: 'No notifications: pull, not push', text: 'You come to Aangan when you want to. Family presence should feel like a warm light in another room, not a knock on your door.' },
           { label: 'The village metaphor', text: 'Chai Bulaana is a group call. Dastaq is a knock on the door. Diya quietly shows who’s around. Bageecha is a garden that grows with the relationship. The metaphor was the interaction model.' },
           { label: 'Chai is a group call, no agenda needed', text: 'Chai at the tapri: you join, see who’s there, stay as long as you want, leave without ceremony.' },
         ] },
-      { name: 'Outcome', img: 'ag_festival', title: 'A language for togetherness.',
+      { name: 'Walkthrough', title: "A village courtyard on a phone screen.", galleryBg: 'terra', device: 'phone', gallery: [{"img": "gal/ag1", "thumb": "gal/ag1_t", "name": "Welcome", "caption": "The doors to the courtyard."}, {"img": "gal/ag2", "thumb": "gal/ag2_t", "name": "Relations", "caption": "Who is family, in your own words."}, {"img": "gal/ag3", "thumb": "gal/ag3_t", "name": "Homepage", "caption": "Your family’s village: houses, the mandir and the banyan tree."}, {"img": "gal/ag4", "thumb": "gal/ag4_t", "name": "Mandir courtyard", "caption": "The morning aarti space."}, {"img": "gal/ag5", "thumb": "gal/ag5_t", "name": "Putting the diya", "caption": "Light a lamp; family sees the glow."}, {"img": "gal/ag6", "thumb": "gal/ag6_t", "name": "Homepage with diya", "caption": "A diya left for you shows who is around."}, {"img": "gal/ag7", "thumb": "gal/ag7_t", "name": "Festival day", "caption": "The whole village transforms for festivals."}, {"img": "gal/ag8", "thumb": "gal/ag8_t", "name": "Festival greeting", "caption": "Sending a greeting without a message thread."}] },
+      { name: 'Outcome', title: 'A language for togetherness.',
         lead: 'Aangan gives families a language for togetherness that doesn’t require effort or performance. The wireframes have been reviewed and approved by my mentor; usability testing with families is the next step.',
         points: [
           { label: 'Interaction design', text: 'Village metaphor navigation, ambient presence signals, shared ritual spaces and low-friction entry flows.' },
           { label: 'Visual language', text: 'Warm and earthy: terracotta, diya glow and hand-drawn icons, to feel familiar and non-intimidating for older users.' },
         ] },
-      { name: 'Reflections', img: 'ag_diya', title: 'Elders surprised me most.',
+      { name: 'Reflections', title: 'Elders surprised me most.',
         points: [
           { label: 'Elders want to contribute', text: 'They didn’t want to be passive recipients of family updates. They wanted to light a diya, share a bhajan, start a chai.' },
           { label: 'Constraints become the product', text: 'Removing notifications, chat and content: each removal was a design decision.' },
@@ -297,7 +300,7 @@ export const PROJECTS = [
     description: 'My M.Des thesis at IIT Jodhpur on accessible financial tools for visually impaired entrepreneurs in India.',
     meta: [{ icon: 'user', label: 'Institute', value: 'IIT Jodhpur' }, { icon: 'calendar', label: 'Status', value: 'In progress' }],
     stages: [
-      { name: 'Context', title: 'Understanding the problem space and the users.', img: 'p06',
+      { name: 'Context', title: 'Understanding the problem space and the users.',
         lead: 'Users, especially visually impaired individuals, often rely on informal methods to manage finances, leading to dependence and reduced independence.',
         facts: [
           { icon: 'users', label: 'User Group', value: 'Visually Impaired Entrepreneurs' },

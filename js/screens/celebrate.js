@@ -35,11 +35,12 @@ async function drawTrail(p) {
   const stamp = new Date(); const ds = `'${String(stamp.getFullYear()).slice(2)}  ${stamp.getMonth() + 1}  ${stamp.getDate()}`;
   const tones = ['pink', 'yellow', 'hot'];
   for (let r = 0; r < rows; r++) {
+    const inRow = st.slice(r * perRow, r * perRow + perRow).length, rw = 80 + inRow * fw + gap * (inRow - 1);
     const y = top0 + r * (fh + 110), skew = r % 2 ? 0.012 : -0.01;
     x.save(); x.translate(sx + sw / 2, y + fh / 2 + 40); x.rotate(skew); x.translate(-(sx + sw / 2), -(y + fh / 2 + 40));
-    x.fillStyle = '#1b1714'; roundRect(x, sx, y, sw, fh + 80, 10); x.fill();
+    x.fillStyle = '#1b1714'; roundRect(x, sx, y, rw, fh + 80, 10); x.fill();
     x.fillStyle = '#F3E6CF';
-    for (let hx = sx + 24; hx < sx + sw - 30; hx += 58) { roundRect(x, hx, y + 12, 30, 20, 5); x.fill(); roundRect(x, hx, y + fh + 48, 30, 20, 5); x.fill(); }
+    for (let hx = sx + 24; hx < sx + rw - 30; hx += 58) { roundRect(x, hx, y + 12, 30, 20, 5); x.fill(); roundRect(x, hx, y + fh + 48, 30, 20, 5); x.fill(); }
     st.slice(r * perRow, r * perRow + perRow).forEach((sg, j) => {
       const k = r * perRow + j, fx = sx + 40 + j * (fw + gap), fy = y + 40;
       // the "photograph": a faded, warm-toned print of the stage
@@ -52,7 +53,7 @@ async function drawTrail(p) {
       // contents
       x.fillStyle = col('ink');
       x.font = `${Math.min(140, fh * .3)}px "Titan One"`; x.fillText(String(k + 1).padStart(2, '0'), fx + 26, fy + Math.min(140, fh * .3) + 14);
-      x.font = `800 ${Math.round(Math.min(48, fw * .13))}px Outfit`; x.fillText(sg.name.toUpperCase(), fx + 28, fy + fh * .55);
+      { let fs = Math.round(Math.min(48, fw * .13)); x.font = `800 ${fs}px Outfit`; while (fs > 14 && x.measureText(sg.name.toUpperCase()).width > fw - 56) { fs--; x.font = `800 ${fs}px Outfit`; } x.fillText(sg.name.toUpperCase(), fx + 28, fy + fh * .55); }
       x.font = `600 ${Math.round(Math.min(30, fw * .085))}px Outfit`;
       ((l, m) => l.length > m ? [...l.slice(0, m - 1), l[m - 1].replace(/[\s,.;:]*$/, '') + '…'] : l)(wrap(x, sg.title || '', fw - 56), rows === 1 ? 6 : 3).forEach((ln, li) => x.fillText(ln, fx + 28, fy + fh * .55 + 46 + li * Math.min(36, fw * .1)));
       // orange date stamp, bottom right, like an old point-and-shoot
