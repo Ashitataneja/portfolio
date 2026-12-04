@@ -24,7 +24,7 @@ const card = (p, i, n) => {
       ${clip(p.clip)}
       <span class="polaroid hang__card">
         <span class="ph">${projectVisual(p)}</span>
-        <span class="cap cap--hand">${esc(p.category)}</span>
+        ${p.img ? `<span class="cap cap--hand cap--named"><b>${esc(p.title)}</b><small>${esc(p.category)}</small></span>` : `<span class="cap cap--hand">${esc(p.category)}</span>`}
       </span>
     </button>
   </li>`;

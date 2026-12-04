@@ -41,28 +41,12 @@ export const STAGE_NAMES = ['Context', 'Problem', 'Role', 'Research', 'Insights'
 
 export const PROJECTS = [
   {
-    id: '01', slug: 'thesis', title: 'M.Des Thesis', short: 'Thesis',
-    category: 'Accessibility Research', year: '2026', cover: 'yellow', clip: 'pink', tilt: -4,
-    description: 'My M.Des thesis at IIT Jodhpur on accessible financial tools for visually impaired entrepreneurs in India.',
-    meta: [{ icon: 'user', label: 'Institute', value: 'IIT Jodhpur' }, { icon: 'calendar', label: 'Status', value: 'In progress' }],
-    stages: [
-      { name: 'Context', title: 'Understanding the problem space and the users.', img: 'p06',
-        lead: 'Users, especially visually impaired individuals, often rely on informal methods to manage finances, leading to dependence and reduced independence.',
-        facts: [
-          { icon: 'users', label: 'User Group', value: 'Visually Impaired Entrepreneurs' },
-          { icon: 'pin', label: 'Location', value: 'India' },
-          { icon: 'search', label: 'Method', value: 'Interviews & Observations' },
-        ],
-        evidence: 'Interview excerpts from visually impaired users in Delhi.' },
-    ],
-  },
-  {
-    id: '02', slug: 'clearcase', title: 'ClearCase', short: 'ClearCase',
-    category: 'UX Research & Product Design', year: '2026', cover: 'pink', clip: 'hot', tilt: 3,
+    id: '01', slug: 'clearcase', img: 'proj_clearcase', title: 'ClearCase', short: 'ClearCase',
+    category: 'UX Research & Product Design', year: '2026', cover: 'pink', clip: 'pink', tilt: 3,
     description: 'An independent tool that helps advertisers understand, fix and contest AI-driven ad rejections on Meta.',
     meta: [{ icon: 'user', label: 'Role', value: 'Solo Designer' }, { icon: 'calendar', label: 'Duration', value: '5 Months · May to Oct 2026' }],
     stages: [
-      { name: 'Context', title: 'A case-building tool for Meta advertisers.',
+      { name: 'Context', img: 'cc_hero', title: 'A case-building tool for Meta advertisers.',
         lead: 'An independent tool that helps advertisers understand, fix and contest AI-driven ad rejections on Meta; designed from 7 practitioner interviews and 2 rounds of usability testing.',
         facts: [{ icon: 'calendar', label: 'Timeline', value: '5 Months · May to Oct 2026' }, { icon: 'user', label: 'Role', value: 'Solo Designer' }, { icon: 'image', label: 'Platform', value: 'Mobile & Web' }],
         tags: ['UX Research', 'Interaction & Product Design', 'Usability Testing', 'Product Strategy'] },
@@ -80,7 +64,7 @@ export const PROJECTS = [
           { label: 'No live accounts', text: 'Practitioners talked me through real rejections while I reconstructed the screens.' },
           { label: 'Platforms won’t cooperate', text: 'No official API for appeal tickets, so every account change stays a user-approved step.' },
         ] },
-      { name: 'Research', title: 'Seven people who live with rejections every day.',
+      { name: 'Research', img: 'cc_participants', title: 'Seven people who live with rejections every day.',
         lead: 'Agency and brand side, India and international markets, Meta and Google specialists, with 5 to 14 years of experience.',
         points: [
           { label: 'Cognitive walkthroughs', text: '“Talk me through your last rejection”: where they looked, what was missing, what they did next.' },
@@ -89,14 +73,14 @@ export const PROJECTS = [
           { label: 'Synthesis', text: 'Affinity mapping in Figma, a 5-stage journey map and a trust-break analysis, 12 insights merged to 8.' },
         ],
         evidence: 'Ran 7 cognitive walkthroughs and interviews, audited 9 tools, and synthesised a journey map with 5 trust-break moments.' },
-      { name: 'Insights', title: 'Four patterns from the interviews.',
+      { name: 'Insights', img: 'cc_journey', title: 'Four patterns from the interviews.',
         points: [
           { n: '01', label: 'Diagnosis, not a label', text: 'All 7 described the same missing steps: identify the element, highlight it, suggest a replacement.' },
           { n: '02', label: 'Verdicts carry no authority', text: '6 of 7 had seen the same ad pass on resubmission, completely unchanged.' },
           { n: '03', label: 'AI to decode AI', text: 'Three participants already paste rejections into ChatGPT or Gemini to guess the trigger.' },
           { n: '04', label: 'Support depends on spend', text: 'Big budgets get account managers; small advertisers risk disablement with no path back.' },
         ] },
-      { name: 'Decisions', title: 'Each decision solved a specific failure.',
+      { name: 'Decisions', img: 'cc_directions', title: 'Each decision solved a specific failure.',
         lead: 'Each decision solved a specific failure from research or testing, and each one cost something.',
         points: [
           { label: 'One list. An appeal is a stage.', text: 'Every rejected ad lives in one table, with tabs for Needs action, In review and Resolved. Trade-off: no standalone appeals inbox.' },
@@ -104,7 +88,7 @@ export const PROJECTS = [
           { label: 'Recovery built on real causes', text: 'Bans mostly come from missing verification, shared logins and no two-factor; not repeat rejections. Recovery became a “why accounts get disabled” checklist.' },
         ],
         evidence: 'Designed two directions, a structured dashboard and an agentic flow, and took the winning model to high fidelity.' },
-      { name: 'Outcome', title: 'A case-building tool, not another scanner.',
+      { name: 'Outcome', img: 'cc_final', title: 'A case-building tool, not another scanner.',
         lead: 'ClearCase names the likely trigger, shows how sure it is, suggests a fix or builds an evidence-backed appeal, and guides account recovery.',
         stats: [
           { value: '3/3', label: 'Rated it clearer', text: 'All 3 round-2 testers rated it clearer than round 1.' },
@@ -122,12 +106,12 @@ export const PROJECTS = [
     ],
   },
   {
-    id: '03', slug: 'co-bid', title: 'Co-Bid', short: 'Co-Bid',
-    category: 'Interaction Design', year: '2026', cover: 'hot', clip: 'yellow', tilt: -2,
+    id: '02', slug: 'co-bid', img: 'proj_cobid', title: 'Co-Bid', short: 'Co-Bid',
+    category: 'Interaction Design', year: '2026', cover: 'hot', clip: 'hot', tilt: -2,
     description: 'A way for freelancers to stay in control while an AI agent negotiates their rates with a client’s agent.',
     meta: [{ icon: 'user', label: 'Role', value: 'Solo Designer' }, { icon: 'calendar', label: 'Duration', value: 'Sep to Oct 2026' }],
     stages: [
-      { name: 'Context', title: 'The freelancer keeps the final say.',
+      { name: 'Context', img: 'cobid_screens', title: 'The freelancer keeps the final say.',
         lead: 'Freelancers already use AI to set their prices. Soon an agent on their side will negotiate with the client’s agent. Co-bid is a prototype of that moment: a freelancer’s AI agent negotiates a rate with the client’s agent, and the freelancer keeps the final say.',
         facts: [{ icon: 'calendar', label: 'Timeline', value: 'Sep to Oct 2026' }, { icon: 'user', label: 'Role', value: 'Solo Designer' }, { icon: 'image', label: 'Focus', value: 'Interaction Design' }],
         tags: ['Research', 'Interaction Design', 'Prototype', 'Testing'] },
@@ -163,14 +147,14 @@ export const PROJECTS = [
           { n: '04', label: 'Twelve ranked findings', text: 'Round two surfaced twelve problems, ranked by severity from the agent’s pitch to the deal confirmation.' },
         ],
         evidence: 'Findings grouped into four headline patterns, then turned into six design principles.' },
-      { name: 'Decisions', title: 'Two ideas I liked did not survive contact with users.',
+      { name: 'Decisions', img: 'cobid_reversal', title: 'Two ideas I liked did not survive contact with users.',
         lead: 'Each change cost something, and I wrote the cost down.',
         points: [
           { label: 'Autopilot, not zero-touch', text: 'All six interviewees added a final approval, so even Autopilot ends in a human confirm.' },
           { label: 'One review, then undo', text: 'A long countdown felt stressful in testing. One review step plus a 10-second Undo replaced it.' },
           { label: 'Delegation chosen once', text: 'Delegation now lives on Send Request, so people set how involved the agent is in one place.' },
         ] },
-      { name: 'Outcome', title: 'A 55-screen high-fidelity prototype.',
+      { name: 'Outcome', img: 'cobid_negotiation', title: 'A 55-screen high-fidelity prototype.',
         lead: 'Five stages: set your limits, send a request, let the agents negotiate, review, and confirm. Built with a design system in dark and light themes.',
         points: [
           { label: 'Set your limits', text: 'Before anything starts, you set a floor, a target and the style of negotiation. The agent works inside those limits.' },
@@ -188,12 +172,12 @@ export const PROJECTS = [
     ],
   },
   {
-    id: '04', slug: 'aangan', title: 'Aangan', short: 'Aangan',
-    category: 'Family Reconnection App', year: '2026', cover: 'yellow', clip: 'hot', tilt: 2,
+    id: '03', slug: 'aangan', img: 'proj_aangan', title: 'Aangan', short: 'Aangan',
+    category: 'Family Reconnection App', year: '2026', cover: 'yellow', clip: 'yellow', tilt: 2,
     description: 'A family app shaped like an Indian village courtyard, helping people aged 40 to 60 stay close to family who live far away.',
     meta: [{ icon: 'user', label: 'Role', value: 'Solo Researcher & Designer' }, { icon: 'calendar', label: 'Duration', value: '4 Months' }],
     stages: [
-      { name: 'Context', title: 'आँगन means courtyard.',
+      { name: 'Context', img: 'ag_welcome', title: 'आँगन means courtyard.',
         lead: 'Aangan is a family reconnection app born from IIT Jodhpur research. The courtyard is the place where Indian families once gathered without agenda. Aangan tries to recreate that feeling on a phone screen.',
         facts: [{ icon: 'calendar', label: 'Timeline', value: '4 Months' }, { icon: 'user', label: 'Role', value: 'Solo Researcher & Designer' }, { icon: 'image', label: 'Platform', value: 'Mobile App' }],
         tags: ['UX Research', 'Interaction Design', 'Visual & Motion Design', 'Research Synthesis'] },
@@ -219,26 +203,26 @@ export const PROJECTS = [
           { label: 'Contextual observation', text: 'Watched elders navigate WhatsApp, video calls and photo-sharing, noting where they froze, misread intent, or quietly gave up.' },
           { label: 'Synthesis', text: 'Affinity mapping, journey mapping, 3 core insight themes, 8 design principles, and 1 north star: presence over content.' },
         ] },
-      { name: 'Insights', title: 'Presence over content.',
+      { name: 'Insights', img: 'ag_home', title: 'Presence over content.',
         points: [
           { n: '01', label: 'Presence, not content', text: 'Families don’t want to know what someone is doing. They want to know someone is there.' },
           { n: '02', label: 'Elder anxiety around tech', text: 'Every elder we spoke to was terrified of doing the wrong thing, pressing the wrong button, being left on read.' },
           { n: '03', label: 'Shared rituals over messages', text: 'Lighting a diya together. Making chai at the same time. Rituals carry more emotional weight than direct conversation.' },
           { n: '04', label: 'Video calls feel performative', text: '“It feels like a press conference.” Families felt they had to perform togetherness on camera.' },
         ] },
-      { name: 'Decisions', title: 'Three calls that shaped Aangan.',
+      { name: 'Decisions', img: 'ag_mandir', title: 'Three calls that shaped Aangan.',
         points: [
           { label: 'No notifications: pull, not push', text: 'You come to Aangan when you want to. Family presence should feel like a warm light in another room, not a knock on your door.' },
           { label: 'The village metaphor', text: 'Chai Bulaana is a group call. Dastaq is a knock on the door. Diya quietly shows who’s around. Bageecha is a garden that grows with the relationship. The metaphor was the interaction model.' },
           { label: 'Chai is a group call, no agenda needed', text: 'Chai at the tapri: you join, see who’s there, stay as long as you want, leave without ceremony.' },
         ] },
-      { name: 'Outcome', title: 'A language for togetherness.',
+      { name: 'Outcome', img: 'ag_festival', title: 'A language for togetherness.',
         lead: 'Aangan gives families a language for togetherness that doesn’t require effort or performance. The wireframes have been reviewed and approved by my mentor; usability testing with families is the next step.',
         points: [
           { label: 'Interaction design', text: 'Village metaphor navigation, ambient presence signals, shared ritual spaces and low-friction entry flows.' },
           { label: 'Visual language', text: 'Warm and earthy: terracotta, diya glow and hand-drawn icons, to feel familiar and non-intimidating for older users.' },
         ] },
-      { name: 'Reflections', title: 'Elders surprised me most.',
+      { name: 'Reflections', img: 'ag_diya', title: 'Elders surprised me most.',
         points: [
           { label: 'Elders want to contribute', text: 'They didn’t want to be passive recipients of family updates. They wanted to light a diya, share a bhajan, start a chai.' },
           { label: 'Constraints become the product', text: 'Removing notifications, chat and content: each removal was a design decision.' },
@@ -248,8 +232,8 @@ export const PROJECTS = [
     ],
   },
   {
-    id: '05', slug: 'karnival-bi', title: 'Karnival BI', short: 'Karnival BI',
-    category: 'Product Design · BI Dashboard', year: '2025', cover: 'pink', clip: 'yellow', tilt: -3,
+    id: '04', slug: 'karnival-bi', title: 'Karnival BI', short: 'Karnival BI',
+    category: 'Product Design · BI Dashboard', year: '2025', cover: 'pink', clip: 'pink', tilt: -3,
     description: 'A business intelligence dashboard for Karnival that turns data into decisions.',
     meta: [{ icon: 'user', label: 'Role', value: 'Product Designer, team of 2' }, { icon: 'calendar', label: 'Duration', value: '6+ Months' }],
     stages: [
@@ -305,6 +289,22 @@ export const PROJECTS = [
           { label: 'Hide complexity, don’t remove it', text: 'The features that worked best kept their power behind a simple default view.' },
           { label: 'What’s next', text: 'AI-powered forecasts and anomaly alerts, natural-language queries, live data streaming and a wider chart library.' },
         ] },
+    ],
+  },
+  {
+    id: '05', slug: 'thesis', title: 'M.Des Thesis', short: 'Thesis',
+    category: 'Accessibility Research', year: '2026', cover: 'yellow', clip: 'hot', tilt: -4,
+    description: 'My M.Des thesis at IIT Jodhpur on accessible financial tools for visually impaired entrepreneurs in India.',
+    meta: [{ icon: 'user', label: 'Institute', value: 'IIT Jodhpur' }, { icon: 'calendar', label: 'Status', value: 'In progress' }],
+    stages: [
+      { name: 'Context', title: 'Understanding the problem space and the users.', img: 'p06',
+        lead: 'Users, especially visually impaired individuals, often rely on informal methods to manage finances, leading to dependence and reduced independence.',
+        facts: [
+          { icon: 'users', label: 'User Group', value: 'Visually Impaired Entrepreneurs' },
+          { icon: 'pin', label: 'Location', value: 'India' },
+          { icon: 'search', label: 'Method', value: 'Interviews & Observations' },
+        ],
+        evidence: 'Interview excerpts from visually impaired users in Delhi.' },
     ],
   },
 ];

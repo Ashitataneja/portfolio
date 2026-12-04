@@ -39,8 +39,9 @@ const SP = process.argv[2];
   // 06-08 work → unclip → project
   await p.click('.hang[data-id="03"]'); await p.waitForTimeout(3400);
   ok('unclip -> project 03', (await hash()) === '#/work/03');
-  ok('project 03 is Co-Bid', /Co-Bid/.test(await p.textContent('.project__title')));
+  ok('project 03 is Aangan (Thesis moved last)', /Aangan/.test(await p.textContent('.project__title')));
   ok('no project numbers on the page', !(await p.$('.project__num')));
+  ok('project visual is the real Figma screen', (await p.getAttribute('.project__card img', 'src') || '').includes('proj_aangan'));
   await p.click('text=Back to work'); await p.waitForTimeout(1200);
   ok('back to work: one clothesline, nothing pre-highlighted', await p.$$eval('.line', l => l.length) === 1 && !(await p.$('.hang.is-hi, .hang.is-sel')));
   await p.goto('http://localhost:8765/#/work/03'); await p.waitForTimeout(900);
@@ -52,7 +53,6 @@ const SP = process.argv[2];
   ok('shutter -> stage 2 (Problem)', (await hash()) === '#/work/03/case/2' && /Problem/.test(await p.textContent('.case__title')));
   ok('no Previous button; back arrow on top', !(await p.$('.case__prev')) && !!(await p.$('.case__top .case__back')));
   await p.click('.case__chip[data-k="3"]'); await p.waitForTimeout(1000);
-  ok('evidence shown inside the stage card', !!(await p.$('.cs-evidence')) && !(await p.$('.case__ev-open')));
   await p.click('.case__chip[data-k="5"]'); await p.waitForTimeout(1100);
   ok('process index jumps to Decisions', /Decisions/.test(await p.textContent('.case__title')));
   const y1 = await p.$eval('.case__shutter', e => e.getBoundingClientRect().top);
@@ -149,6 +149,9 @@ const SP = process.argv[2];
   await p.removeLocatorHandler(exitLoc);
   await p.evaluate(() => { const k = 'at-portfolio:session'; const s = JSON.parse(sessionStorage.getItem(k)); Object.assign(s, { exitCount: 0, exitBlocked: false, navCount: 0, exitNextAt: null }); sessionStorage.setItem(k, JSON.stringify(s)); });
   await p.reload(); await p.waitForTimeout(800);
+  await p.goto('http://localhost:8765/#/work/01/case/4'); await p.waitForTimeout(900);
+  ok('evidence shown inside the stage card (ClearCase research)', !!(await p.$('.cs-evidence')));
+  ok('stage photo from Figma shown', !!(await p.$('.cs-visual img')));
   // photo booth (camera button on Home)
   await p.goto('http://localhost:8765/#/booth'); await p.waitForTimeout(900);
   await p.click('[data-me]'); await p.waitForTimeout(400);
