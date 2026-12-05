@@ -169,8 +169,8 @@
 .line__items { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.4vw; padding: clamp(16px, 1.6vw, 28px) 4% 0; max-width: 170vh; margin-inline: auto; }
 .line__item { transform: translateY(var(--sag)); }
 .hang { position: relative; display: block; width: 100%; padding: 0; background: none; border: 0; text-align: left; transform-origin: 50% 0; transform: rotate(var(--tilt)); transition: transform .45s var(--ease-spring); -webkit-tap-highlight-color: transparent; }
-.hang:hover, .hang.is-hi { transform: rotate(calc(var(--tilt) * .35)) translateY(-4px) scale(1.04); z-index: 5; }
-.hang:hover .hang__card, .hang.is-hi .hang__card { box-shadow: 0 0 0 5px var(--c-yellow), 0 0 0 8px var(--c-ink), 8px 12px 0 color-mix(in srgb, var(--c-ink) 40%, transparent); }
+.hang.is-hi { transform: rotate(calc(var(--tilt) * .35)) translateY(-4px) scale(1.04); z-index: 5; }
+.hang.is-hi .hang__card { box-shadow: 0 0 0 5px var(--c-yellow), 0 0 0 8px var(--c-ink), 8px 12px 0 color-mix(in srgb, var(--c-ink) 40%, transparent); }
 .hang:focus-visible { box-shadow: none !important; outline: none; }
 .hang:focus-visible .hang__card { outline: 4px dashed var(--c-ink); outline-offset: 8px; }
 .hang__card { display: block; font-size: calc((clamp(12px, 1.2vw, 21px)) * var(--text-scale, 1)); padding: 6% 6% 0; transition: box-shadow .2s; }

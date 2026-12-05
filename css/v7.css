@@ -210,7 +210,7 @@ body:has(#overlay-root .modal-backdrop) .a11y-btn, body:has(#overlay-root .modal
   .about .tile.is-revealed .tile__more { display: block; }
   .about .tile__title { font-size: 18px !important; } .about .tile__sub { font-size: 14px !important; }
   .about__cloud, .about__bubble { display: none !important; }
-  .about__tag::after { content: ' Swipe for more.'; }
+  .about__tag::after { content: none; }
 }
 
 .tile__more { display: none; margin: 8px 0 0; font-size: calc(var(--fs-small) * var(--text-scale, 1)); line-height: 1.45; }
@@ -252,8 +252,10 @@ body:has(#overlay-root .modal-backdrop) .a11y-btn, body:has(#overlay-root .modal
 @media (max-width: 760px) {
   .contact { gap: 0 !important; }
   .contact__tip { display: none !important; }
-  .cdial { width: min(42vw, 170px) !important; margin: var(--s2) auto 0 !important; }
-  .cdial__opt b { font-size: 11px !important; }
+  .cdial { width: min(82vw, 320px) !important; margin: var(--s4) auto 0 !important; }
+  .cdial__opt b { font-size: 12.5px !important; }
+  .cdial__opt svg { width: 24px !important; height: 24px !important; }
+  .ccam { margin-top: var(--s5) !important; scroll-margin-top: 90px; }
   .ccam { width: min(100%, 320px) !important; margin: var(--s3) auto 0 !important; }
   .ccam__acts-out { margin: var(--s3) 0 0 !important; }
   .ccam__acts-out .ccam__acts { gap: var(--s2) !important; }
@@ -351,3 +353,53 @@ html[data-nav="side"]::view-transition-new(root) { --lens-in: 1; }
 html[data-nav="out"] .screen-enter { --pull-from: 1.02; }
 html[data-nav="side"] .screen-enter { --pull-from: 1; }
 .profile .pc--intro .pc__photo { grid-column: 2; grid-row: 1; } .profile .pc--intro .pc__body { grid-column: 1; grid-row: 1; }
+
+/* ---- Round 10 ---- */
+.dial__spin svg, .home__ctrls .dial__spin svg { width: 62% !important; height: 62% !important; }
+.dial--home .dial__label b { text-shadow: none !important; -webkit-text-stroke: 0 !important; }
+/* Postcard button (Home and Work only) says what it is */
+@media (max-width: 760px) {
+  .postcard-fab.is-available { width: auto !important; padding: 0 14px 0 10px !important; gap: 6px; border-radius: 999px !important; }
+  .postcard-fab span { display: inline !important; font-weight: 800; font-size: 13px; }
+  .postcard-fab svg { width: 20px !important; height: 20px !important; }
+}
+/* About carousels: everything lives inside the photo frame, so every tile has the same shape */
+.slide { grid-template-columns: 1fr !important; justify-items: center; align-content: center; gap: 6px !important; padding: 8% 52px 26px !important; text-align: center; }
+.slide__art { width: clamp(54px, 32%, 96px); }
+.slide__txt { justify-items: center !important; gap: 4px !important; }
+.slide__name { font-size: calc(clamp(20px, 1.9vw, 30px) * var(--text-scale, 1)) !important; }
+.slide__cap { font-weight: 600; font-size: calc(var(--fs-small) * var(--text-scale, 1)); line-height: 1.3; color: var(--c-ink); }
+.slide__yrs { font-size: calc(12px * var(--text-scale, 1)) !important; padding: .2em .7em !important; }
+.tile__arrow { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--c-paper); border: 2px solid var(--c-ink); box-shadow: 0 3px 0 var(--c-ink); cursor: pointer; transition: opacity .25s; }
+.tile__arrow--prev { left: 10px; } .tile__arrow--next { right: 10px; }
+.tile__arrow:active { translate: 0 calc(-50% + 2px); box-shadow: 0 1px 0 var(--c-ink); }
+.tile__arrow svg { width: 18px; height: 18px; }
+.tile__dots { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 2; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+.tile:not(.is-revealed) .tile__arrow, .tile:not(.is-revealed) .tile__dots { opacity: 0; pointer-events: none; }
+@media (max-width: 760px) {
+  .about .tiles { align-items: stretch; }
+  .about .tile { display: flex; }
+  .about .tile__card { flex: 1; display: flex; flex-direction: column; }
+  .about .tile__media { flex: none; }
+  .slide { padding: 6% 48px 24px !important; }
+}
+@media (max-width: 760px) { .about .tile, .about .tile__card, .about .tile__media { min-width: 0; } }
+@media (max-width: 760px) {
+  .slide__art { width: 22%; }
+  .slide { padding: 4% 46px 26px !important; }
+  .slide__cap { font-size: 13px; }
+  .tile__dots { bottom: 8px; }
+  .about__bar:has(.about__again) .about__count { display: none !important; }
+}
+.slide__yrs { margin-top: 2px; }
+/* carousel controls: one row along the bottom of the frame  ‹ • • • › */
+.tile__arrow { top: auto !important; bottom: 8px; translate: none !important; width: 30px !important; height: 30px !important; }
+.tile__arrow:active { translate: 0 2px !important; }
+.tile__arrow--prev { left: 10px !important; } .tile__arrow--next { right: 10px !important; }
+.tile__arrow svg { width: 16px !important; height: 16px !important; }
+.tile__dots { bottom: 19px !important; }
+.slide { padding: 5% 16px 46px !important; gap: 4px !important; }
+.slide__art { width: clamp(44px, 26%, 90px) !important; }
+@media (max-width: 760px) { .slide__cap { font-size: 12.5px; } .slide__name { font-size: 22px !important; } }
+.about__swipe { display: none; }
+@media (max-width: 760px) { .about__swipe { display: inline; } .about .tile__media { aspect-ratio: 1.08 !important; } .slide__art { width: 30% !important; } }

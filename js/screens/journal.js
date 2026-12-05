@@ -24,6 +24,23 @@ export async function turnPage(page, dir = 1) {
   leaf.remove();
 }
 
+// Opening an entry: the list page is copied, the article renders underneath, then the copy folds away.
+let carried = null;
+export function carryLeaf(page) {
+  if (reducedMotion()) return;
+  const leaf = page.cloneNode(true), top = page.scrollTop;
+  leaf.removeAttribute('id'); leaf.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  leaf.setAttribute('aria-hidden', 'true'); leaf.inert = true;
+  carried = { leaf, top };
+}
+export function dropLeaf(host) {
+  if (!carried) return; const { leaf, top } = carried; carried = null;
+  play('page');
+  host.appendChild(leaf); leaf.scrollTop = top;
+  leaf.classList.add('leaf', 'leaf--next');
+  setTimeout(() => leaf.remove(), 640);
+}
+
 export async function render(_, { go }) {
   const st = store.get();
   const open = st.journalOpen;
@@ -87,7 +104,7 @@ export async function render(_, { go }) {
   el.querySelectorAll('.entry').forEach(a => a.addEventListener('click', async e => {
     e.preventDefault();
     store.set({ journalLast: a.dataset.slug, journalScroll: list.scrollTop, journalOpen: true });
-    await turnPage(list, 1);
+    carryLeaf(list);
     go(a.getAttribute('href'));
   }));
 

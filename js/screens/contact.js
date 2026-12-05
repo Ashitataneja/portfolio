@@ -157,7 +157,10 @@ export async function render() {
     }
     if (focus) opts[i].focus();
   }
-  opts.forEach((b, k) => b.addEventListener('click', () => { if (!dragged) select(k); }));
+  // Phones: once an option is picked, glide down to the camera so the next step is in view.
+  const toCam = () => { if (!matchMedia('(max-width: 760px)').matches) return;
+    setTimeout(() => el.querySelector('.ccam').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' }), 420); };
+  opts.forEach((b, k) => b.addEventListener('click', () => { if (!dragged) { select(k); toCam(); } }));
   face.addEventListener('keydown', e => {
     if (['ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); select(i + 1, { focus: true }); }
     if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); select(i - 1, { focus: true }); }
@@ -176,7 +179,7 @@ export async function render() {
     const k = Math.round(((ringRot % 360) + 360) % 360 / 90) % 4;
     if (k !== i) { i = k; play('tick'); paintScreen(); opts.forEach((b, j) => b.classList.toggle('is-on', j === k)); }
   });
-  const end = () => { if (!dragging) return; dragging = false; if (dragged) { ring.style.transition = ''; const k = i; i = -1; select(k); setTimeout(() => (dragged = false), 0); } };
+  const end = () => { if (!dragging) return; dragging = false; if (dragged) { ring.style.transition = ''; const k = i; i = -1; select(k); toCam(); setTimeout(() => (dragged = false), 0); } };
   face.addEventListener('pointerup', end); face.addEventListener('pointercancel', end);
   face.style.touchAction = 'none';
 

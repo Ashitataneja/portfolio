@@ -6,9 +6,8 @@ import { play } from './sound.js';
 // When does the invitation appear?
 //  • leaving: the cursor crosses (or flies toward) the top edge of the browser
 //  • returning: the visitor switched tab/window and comes back
-//  • moving on: at a screen change (4th change; again 6 screens after "Maybe later")
 // At most twice per session; "Close" stops it for the session.
-const FIRST_AT = 4, LATER_GAP = 6, MAX_SHOWS = 2;
+const LATER_GAP = 3, MAX_SHOWS = 2;
 const explored = () => store.get().visited.filter(k => !['intro', 'postcard', 'postcard-preview'].includes(k)).length >= 2;
 const onPostcard = () => location.hash.startsWith('#/postcard');
 const blocked = () => {
@@ -78,21 +77,15 @@ export function mountExitIntent() {
     if (document.hidden) leftAt = Date.now();
     else if (leftAt && Date.now() - leftAt > 1500) setTimeout(() => maybeShow('return'), 500);
   });
-  // 3. changing screens
-  addEventListener('routechange', e => {
-    if (['intro', 'postcard', 'postcard-preview'].includes(e.detail.key)) return;
-    store.set(st => ({ navCount: (st.navCount || 0) + 1 }));
-    const st = store.get();
-    const due = st.exitCount ? st.navCount >= (st.exitNextAt || Infinity) : st.navCount >= FIRST_AT;
-    if (due) setTimeout(() => maybeShow('screen'), 900);
-  });
+  // (No trigger on screen changes: the invitation only appears when the visitor is actually leaving.)
+  addEventListener('routechange', () => store.set(st => ({ navCount: (st.navCount || 0) + 1 })));
   // Mobile / touch: a persistent, unobtrusive postcard entry point
-  const fab = h(`<a class="postcard-fab" href="#/postcard" aria-label="Make a postcard to take with you">${icon('image')}<span>Postcard</span></a>`);
+  const fab = h(`<a class="postcard-fab" href="#/postcard" aria-label="Make a postcard: pick a photo to take with you">${icon('image')}<span>Postcard</span></a>`);
   document.body.appendChild(fab);
   // Phones: it sits in the top bar next to accessibility, so it never covers content on any screen.
   const phone = matchMedia('(max-width: 760px)');
-  const sync = () => fab.classList.toggle('is-available', store.get().introSeen && !onPostcard() && !/^#\/?$|#\/intro/.test(location.hash)
-    && (phone.matches || !/#\/booth|\/case\/|#\/archive\/.+/.test(location.hash)));
+  // Only on Home and Work, so it never clutters the other screens.
+  const sync = () => fab.classList.toggle('is-available', store.get().introSeen && /^#\/(home|work)\/?$/.test(location.hash));
   phone.addEventListener?.('change', sync);
   addEventListener('routechange', sync); sync();
 }

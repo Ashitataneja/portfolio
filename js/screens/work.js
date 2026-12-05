@@ -100,8 +100,10 @@ export async function render(_, { go }) {
     if (d) { e.preventDefault(); highlight(i + d); }
   });
   btns.forEach(b => {
-    b.addEventListener('mouseenter', () => btns.forEach(x => x.classList.toggle('is-hi', x === b)));
-    b.addEventListener('focus', () => { hi = btns.indexOf(b); btns.forEach(x => x.classList.toggle('is-hi', x === b)); syncArrows(); });
+    // a tap on a phone is not a hover: only a mouse pointer or keyboard focus highlights a card
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') btns.forEach(x => x.classList.toggle('is-hi', x === b)); });
+    b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') b.classList.remove('is-hi'); });
+    b.addEventListener('focus', () => { hi = btns.indexOf(b); if (b.matches(':focus-visible')) btns.forEach(x => x.classList.toggle('is-hi', x === b)); syncArrows(); });
     b.addEventListener('click', () => unclip(b));
   });
 

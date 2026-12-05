@@ -2,7 +2,7 @@
 import { h, title, icon, img, esc, logo, announce } from '../ui.js';
 import { ARTICLES } from '../content.js';
 import { store } from '../state.js';
-import { bookTabs, journalHead, turnPage } from './journal.js';
+import { bookTabs, journalHead, turnPage, dropLeaf } from './journal.js';
 
 const spread = a => {
   const i = ARTICLES.indexOf(a), prev = ARTICLES[i - 1], next = ARTICLES[i + 1];
@@ -56,5 +56,5 @@ export async function render({ slug }, { go }) {
     await turning;
     page.querySelector(`.sheet__turn--${dir > 0 ? 'next' : 'prev'}`)?.focus({ preventScroll: true }) || page.querySelector('.sheet__read').focus({ preventScroll: true });
   });
-  return { el, title: a.title, noEnter: true, skipVT: true };
+  return { el, title: a.title, noEnter: true, skipVT: true, mounted() { dropLeaf(page.parentElement); } };
 }

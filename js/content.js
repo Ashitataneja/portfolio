@@ -235,7 +235,7 @@ export const PROJECTS = [
     ],
   },
   {
-    id: '04', slug: 'karnival-bi', title: 'Karnival BI', short: 'Karnival BI',
+    id: '04', slug: 'karnival-bi', img: 'proj_karnival', title: 'Karnival BI', short: 'Karnival BI',
     category: 'Product Design', year: '2025', cover: 'pink', clip: 'pink', tilt: -3,
     description: 'A business intelligence dashboard for Karnival that turns data into decisions.',
     meta: [{ icon: 'user', label: 'Role', value: 'Product Designer, team of 2' }, { icon: 'calendar', label: 'Duration', value: '6+ Months' }],
@@ -279,6 +279,7 @@ export const PROJECTS = [
           { label: 'Smart defaults + progressive disclosure', text: 'The final hybrid starts on a role-based view and reveals editing only when needed. Trade-off: advanced controls sit one step deeper.' },
         ],
         evidence: 'Ran 2 rounds of testing with 12 participants across roles, scoring ease of use, flexibility, visual appeal and customisation.' },
+      { name: 'Walkthrough', title: "From an empty grid to a shared, live report.", galleryBg: 'cream', device: 'desktop', gallery: [{"img": "gal/kb1", "thumb": "gal/kb1_t", "name": "Blank report", "caption": "Every report starts as a section with an empty grid."}, {"img": "gal/kb2", "thumb": "gal/kb2_t", "name": "Add a chart", "caption": "Drop a chart onto the grid and size it in place."}, {"img": "gal/kb3", "thumb": "gal/kb3_t", "name": "Chart settings", "caption": "Pick a visualisation, then connect it to a survey, brand or store as its data source."}, {"img": "gal/kb4", "thumb": "gal/kb4_t", "name": "Live report", "caption": "The finished view: an NPS gauge with the split of responses by business unit."}, {"img": "gal/kb5", "thumb": "gal/kb5_t", "name": "Publish & share", "caption": "Publish and control who can view or edit, without exporting a file."}] },
       { name: 'Outcome', title: 'One platform, a relevant starting point for every role.',
         stats: [
           { value: '9.2', label: 'Ease of use', text: 'Final testing score out of 10 (flexibility scored 9/10).' },
@@ -344,19 +345,19 @@ export const ARTICLES = [
 
 // About: scratch tiles. Titles from the design; notes from Ashita's About page.
 export const ABOUT_TILES = [
-  { id: 'education', title: 'Education', sub: 'Commerce, then psychology, then design.', img: 'college', frame: 'pink', note: 'B.Com at SBSC, MA in Psychology at IGNOU, M.Des at IIT Jodhpur.',
+  { id: 'education', title: 'Education', sub: 'Learning, always.', img: 'college', frame: 'pink', note: 'B.Com at SBSC, MA in Psychology at IGNOU, M.Des at IIT Jodhpur.',
     slides: [
-      { name: 'SBSC', art: 'coins', bg: 'yellow', cap: 'B.Com, Shaheed Bhagat Singh College, University of Delhi', years: '2018 to 2021' },
-      { name: 'IGNOU', art: 'mind', bg: 'pink', cap: 'MA in Psychology, Indira Gandhi National Open University', years: '2021 to 2023' },
-      { name: 'IIT Jodhpur', art: 'cap', bg: 'cream', cap: 'Master of Design (M.Des)', years: '2025 to 2027' } ] },
+      { name: 'SBSC', short: 'B.Com, University of Delhi', art: 'coins', bg: 'yellow', cap: 'B.Com, Shaheed Bhagat Singh College, University of Delhi', years: '2018 to 2021' },
+      { name: 'IGNOU', short: 'MA in Psychology', art: 'mind', bg: 'pink', cap: 'MA in Psychology, Indira Gandhi National Open University', years: '2021 to 2023' },
+      { name: 'IIT Jodhpur', short: 'Master of Design', art: 'cap', bg: 'cream', cap: 'Master of Design (M.Des)', years: '2025 to 2027' } ] },
   { id: 'me', title: 'About Me', sub: 'A little about me.', img: 'ashita', frame: 'yellow', note: 'I’m curious about people to a slightly concerning degree, and I’ll always ask the second question.' },
   { id: 'do', title: 'Things I Do', sub: 'Create. Explore. Design.', img: 'p05', frame: 'hot', note: 'Designing financial, AI and accessibility experiences.' },
   { id: 'like', title: 'Things I Like', sub: 'A mix of interests.', img: 'flowers', frame: 'yellow', note: 'I walk to think and keep paper keepsakes from everywhere I go.' },
   { id: 'experience', title: 'Experience', sub: 'My journey so far.', img: 'p08', frame: 'pink', note: 'KPMG India, Sociowash and Karnival, before design school.',
     slides: [
-      { name: 'KPMG India', art: 'audit', bg: 'cream', cap: 'Audit Analyst, auditing payments at Pine Labs', years: '2021' },
-      { name: 'Sociowash', art: 'megaphone', bg: 'pink', cap: 'Senior Account Executive, brand campaigns', years: '2022 to 2023' },
-      { name: 'Karnival', art: 'laptop', bg: 'yellow', cap: 'Product Manager & Designer, analytics and POS', years: '2024 to 2025' } ] },
+      { name: 'KPMG India', short: 'Audit Analyst', art: 'audit', bg: 'cream', cap: 'Audit Analyst, auditing payments at Pine Labs', years: '2021' },
+      { name: 'Sociowash', short: 'Senior Account Executive', art: 'megaphone', bg: 'pink', cap: 'Senior Account Executive, brand campaigns', years: '2022 to 2023' },
+      { name: 'Karnival', short: 'Product Manager & Designer', art: 'laptop', bg: 'yellow', cap: 'Product Manager & Designer, analytics and POS', years: '2024 to 2025' } ] },
   { id: 'facts', title: 'Random Facts', sub: 'Little fun facts.', img: 'cat', frame: 'yellow', note: 'I photograph ordinary streets until they stop looking ordinary.' },
 ];
 
