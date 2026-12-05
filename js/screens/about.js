@@ -3,6 +3,11 @@ import { h, title, deco, icon, img, esc, logo, announce, reducedMotion, download
 import { ABOUT_TILES, PROFILE } from '../content.js';
 import { store } from '../state.js';
 import { play } from '../sound.js';
+import { ART } from '../art.js';
+
+// A slide is a real photo when one exists, otherwise an illustrated place card.
+const slide = (sl, k, n) => `<li class="slide slide--${sl.bg || 'cream'}" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${n}: ${esc(sl.name)}">
+  ${sl.img ? img(sl.img, sl.name, 'draggable="false"') : `<span class="slide__art">${ART[sl.art]()}</span><span class="slide__txt"><b class="slide__name">${esc(sl.name)}</b><small class="slide__yrs">${esc(sl.years)}</small></span>`}</li>`;
 
 const FRAME = { pink: 'pink', yellow: 'yellow', hot: 'hot' };
 
@@ -27,14 +32,17 @@ export async function render(_, { go }) {
         <div class="tile__card">
           <div class="tile__media" role="button" tabindex="0" aria-describedby="scratch-help"
                aria-label="${esc(t.title)}, ${revealed.has(t.id) ? 'revealed' : 'hidden photograph, scratch to reveal'}">
-            ${img(t.img, revealed.has(t.id) ? `${t.title} photograph` : '', 'draggable="false"')}
+            ${t.slides ? `<ul class="tile__track" aria-live="polite">${t.slides.map((sl, k) => slide(sl, k, t.slides.length)).join('')}</ul>` : img(t.img, revealed.has(t.id) ? `${t.title} photograph` : '', 'draggable="false"')}
             <canvas class="tile__scratch" aria-hidden="true"></canvas>
             <span class="tile__hand" aria-hidden="true"><svg><use href="#i-hand"/></svg></span>
-            <p class="tile__note">${esc(t.note)}</p>
           </div>
+          ${t.slides ? `<div class="tile__nav">
+            <button class="tile__arrow" type="button" data-step="-1" aria-label="Previous ${esc(t.title.toLowerCase())} slide">${icon('arrow-l')}</button>
+            <p class="tile__cap"><span data-cap>${esc(t.slides[0].cap)}</span><span class="tile__dots" aria-hidden="true">${t.slides.map((_, k) => `<i${k ? '' : ' class="is-on"'}></i>`).join('')}</span></p>
+            <button class="tile__arrow" type="button" data-step="1" aria-label="Next ${esc(t.title.toLowerCase())} slide">${icon('arrow-r')}</button>
+          </div>` : ''}
           <h2 class="tile__title">${esc(t.title)}</h2>
           <p class="tile__sub">${esc(t.sub)}</p>
-          <p class="tile__more" aria-hidden="true">${esc(t.note)}</p>
           <span class="tile__badge" aria-hidden="true">${icon('check')}</span>
         </div>
       </li>`).join('')}</ul>
@@ -56,7 +64,7 @@ export async function render(_, { go }) {
     if (revealed.has(id)) return;
     revealed.add(id);
     li.classList.add('is-revealed'); play('focus');
-    li.querySelector('img').alt = `${t.title} photograph`;
+    const im = li.querySelector('.tile__media > img'); if (im) im.alt = `${t.title} photograph`;
     li.querySelector('.tile__media').setAttribute('aria-label', `${t.title}, revealed. ${t.note}`);
     store.set({ aboutRevealed: [...revealed] });
     announce(`${t.title} revealed: ${t.note}`);
@@ -139,6 +147,26 @@ export async function render(_, { go }) {
     cleanups.push(() => ro.disconnect());
   }
   tiles.forEach(li => { if (!li.classList.contains('is-revealed')) setupScratch(li); });
+  tiles.forEach(li => { if (li.querySelector('.tile__track')) setupCarousel(li); });
+  function setupCarousel(li) {
+    const t = ABOUT_TILES.find(x => x.id === li.dataset.id), track = li.querySelector('.tile__track');
+    const cap = li.querySelector('[data-cap]'), dots = [...li.querySelectorAll('.tile__dots i')], n = t.slides.length;
+    let i = 0;
+    const show = k => {
+      i = (k + n) % n;
+      track.style.transform = `translateX(${-i * 100}%)`;
+      [...track.children].forEach((c, j) => c.toggleAttribute('inert', j !== i));
+      cap.textContent = t.slides[i].cap;
+      dots.forEach((d, j) => d.classList.toggle('is-on', j === i));
+    };
+    li.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => { show(i + +b.dataset.step); play('focus'); }));
+    let sx = null;
+    const media = li.querySelector('.tile__media');
+    media.addEventListener('pointerdown', e => { if (li.classList.contains('is-revealed')) sx = e.clientX; });
+    media.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 36) show(i + (dx < 0 ? 1 : -1)); });
+    media.addEventListener('keydown', e => { if (!li.classList.contains('is-revealed')) return; if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); } });
+    show(0);
+  }
   updateCount();
 
   function celebrate() {

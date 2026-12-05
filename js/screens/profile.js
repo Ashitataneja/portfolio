@@ -2,10 +2,10 @@
 import { h, title, deco, icon, esc, logo, announce, reducedMotion } from '../ui.js';
 import { ABOUT_SECTIONS, PROFILE } from '../content.js';
 import { wireResume } from '../resume.js';
+import { ART } from '../art.js';
 
-const ART = { education: '<svg class="pc__art" viewBox="0 0 64 48"><use href="#i-cap"/></svg><svg class="pc__art pc__art--2" viewBox="0 0 64 40"><use href="#i-scroll"/></svg>',
-  experience: '<svg class="pc__art" viewBox="0 0 64 48"><use href="#i-laptop"/></svg>', practice: '<svg class="pc__art" viewBox="0 0 64 64"><use href="#i-pencil"/></svg>',
-  skills: '<svg class="pc__art" viewBox="0 0 48 48"><use href="#i-tools"/></svg>', research: '<svg class="pc__art" viewBox="0 0 64 48"><use href="#i-book"/></svg>' };
+const SIDE = { education: 'cap', experience: 'laptop', practice: 'sketch', skills: 'pen', research: 'book', beyond: 'camera' };
+const side = id => `<div class="pc__side" aria-hidden="true">${ART[SIDE[id]]()}</div>`;
 
 export async function render() {
   const S = Object.fromEntries(ABOUT_SECTIONS.map(s => [s.id, s]));
@@ -23,17 +23,17 @@ export async function render() {
     </nav>
     <div class="profile__cards">
       <article class="pc pc--intro" id="pc-introduction" tabindex="-1">${head(S.introduction)}
-        <p>${esc(PROFILE.bio)}</p>
         <figure class="pc__photo"><img src="assets/img/ashita_portrait.jpg" alt="Portrait of Ashita Taneja" loading="lazy"></figure>
+        <div class="pc__body"><p>${esc(PROFILE.bio)}</p></div>
       </article>
       <article class="pc pc--edu" id="pc-education" tabindex="-1">${head(S.education)}
-        ${S.education.items.map(it => `<div class="pc__item"><b>${esc(it.title)}</b><span>${esc(it.meta)}</span></div>`).join('')}${ART.education}
+        <div class="pc__body">${S.education.items.map(it => `<div class="pc__item"><b>${esc(it.title)}</b><span>${esc(it.meta)}</span></div>`).join('')}</div>${side('education')}
       </article>
       <article class="pc pc--exp" id="pc-experience" tabindex="-1">${head(S.experience)}
-        ${S.experience.items.map(it => `<div class="pc__item"><b>${esc(it.title)}</b><span>${esc(it.meta)}</span><p>${esc(it.text)}</p></div>`).join('')}${ART.experience}
+        <div class="pc__body">${S.experience.items.map(it => `<div class="pc__item"><b>${esc(it.title)}</b><span>${esc(it.meta)}</span>${it.text ? `<p>${esc(it.text)}</p>` : ''}</div>`).join('')}</div>${side('experience')}
       </article>
       ${['practice', 'skills', 'research', 'beyond'].map(id => `
-      <article class="pc pc--${id}" id="pc-${id}" tabindex="-1">${head(S[id])}<p>${esc(S[id].text)}</p>${S[id].link ? `<a class="pc__link" href="${S[id].link.href}" target="_blank" rel="noopener">${esc(S[id].link.label)} ${icon('arrow-r')}</a>` : ''}${ART[id] || '<span class="pc__art pc__art--cam">' + camArt() + '</span>'}</article>`).join('')}
+      <article class="pc pc--${id}" id="pc-${id}" tabindex="-1">${head(S[id])}<div class="pc__body"><p>${esc(S[id].text)}</p>${S[id].link ? `<a class="pc__link" href="${S[id].link.href}" target="_blank" rel="noopener">${esc(S[id].link.label)} ${icon('arrow-r')}</a>` : ''}</div>${side(id)}</article>`).join('')}
     </div>
     ${deco('burst', 'burst', 'right:2%;bottom:calc(var(--bar-h) + 30px);transform:rotate(160deg)')}
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
@@ -79,4 +79,3 @@ export async function render() {
   });
   return { el, title: 'Profile', destroy: () => removeEventListener('scroll', spy) };
 }
-const camArt = () => `<svg viewBox="0 0 120 90" aria-hidden="true"><g stroke="var(--c-ink)" stroke-width="4" stroke-linejoin="round"><rect x="16" y="6" width="30" height="16" rx="4" fill="var(--c-ink)"/><rect x="4" y="16" width="112" height="70" rx="12" fill="var(--c-pink)"/><rect x="4" y="16" width="112" height="20" rx="8" fill="var(--c-yellow)"/><circle cx="62" cy="52" r="28" fill="var(--c-yellow)"/><circle cx="62" cy="52" r="18" fill="var(--c-ink)"/></g><circle cx="56" cy="46" r="5" fill="#fff"/></svg>`;

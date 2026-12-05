@@ -344,11 +344,19 @@ export const ARTICLES = [
 
 // About: scratch tiles. Titles from the design; notes from Ashita's About page.
 export const ABOUT_TILES = [
-  { id: 'education', title: 'Education', sub: 'Learning, always.', img: 'college', frame: 'pink', note: 'M.Des student at IIT Jodhpur.' },
+  { id: 'education', title: 'Education', sub: 'Commerce, then psychology, then design.', img: 'college', frame: 'pink', note: 'B.Com at SBSC, MA in Psychology at IGNOU, M.Des at IIT Jodhpur.',
+    slides: [
+      { name: 'SBSC', art: 'coins', bg: 'yellow', cap: 'B.Com, Shaheed Bhagat Singh College, University of Delhi', years: '2018 to 2021' },
+      { name: 'IGNOU', art: 'mind', bg: 'pink', cap: 'MA in Psychology, Indira Gandhi National Open University', years: '2021 to 2023' },
+      { name: 'IIT Jodhpur', art: 'cap', bg: 'cream', cap: 'Master of Design (M.Des)', years: '2025 to 2027' } ] },
   { id: 'me', title: 'About Me', sub: 'A little about me.', img: 'ashita', frame: 'yellow', note: 'I’m curious about people to a slightly concerning degree, and I’ll always ask the second question.' },
   { id: 'do', title: 'Things I Do', sub: 'Create. Explore. Design.', img: 'p05', frame: 'hot', note: 'Designing financial, AI and accessibility experiences.' },
   { id: 'like', title: 'Things I Like', sub: 'A mix of interests.', img: 'flowers', frame: 'yellow', note: 'I walk to think and keep paper keepsakes from everywhere I go.' },
-  { id: 'experience', title: 'Experience', sub: 'My journey so far.', img: 'p08', frame: 'pink', note: 'Karnival, Sociowash and KPMG India, before design school.' },
+  { id: 'experience', title: 'Experience', sub: 'My journey so far.', img: 'p08', frame: 'pink', note: 'KPMG India, Sociowash and Karnival, before design school.',
+    slides: [
+      { name: 'KPMG India', art: 'audit', bg: 'cream', cap: 'Audit Analyst, auditing payments at Pine Labs', years: '2021' },
+      { name: 'Sociowash', art: 'megaphone', bg: 'pink', cap: 'Senior Account Executive, brand campaigns', years: '2022 to 2023' },
+      { name: 'Karnival', art: 'laptop', bg: 'yellow', cap: 'Product Manager & Designer, analytics and POS', years: '2024 to 2025' } ] },
   { id: 'facts', title: 'Random Facts', sub: 'Little fun facts.', img: 'cat', frame: 'yellow', note: 'I photograph ordinary streets until they stop looking ordinary.' },
 ];
 
@@ -356,7 +364,9 @@ export const ABOUT_TILES = [
 export const ABOUT_SECTIONS = [
   { id: 'introduction', n: '01', name: 'Introduction' },
   { id: 'education', n: '02', name: 'Education', items: [
-    { title: 'M.Des', meta: 'IIT Jodhpur' } ] },
+    { title: 'M.Des', meta: 'IIT Jodhpur  •  2025 to 2027' },
+    { title: 'MA in Psychology', meta: 'IGNOU  •  2021 to 2023' },
+    { title: 'B.Com', meta: 'Shaheed Bhagat Singh College, University of Delhi  •  2018 to 2021' } ] },
   { id: 'experience', n: '03', name: 'Experience', items: [
     { title: 'Karnival', meta: 'Product Manager & Designer  •  Jul 2024 to Jul 2025' },
     { title: 'Sociowash', meta: 'Senior Account Executive  •  Jul 2022 to Jun 2023' },
