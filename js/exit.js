@@ -30,7 +30,7 @@ export function showInvite() {
       <div class="exit__title">${title('Before\nyou go…', { tag: 'h2', id: 'exit-h', cls: 'tilt-l' })}</div>
       <p id="exit-q" class="exit__q">Would you like to take a photograph with you?</p>
       <figure class="exit__photo" aria-hidden="true">
-        <img src="assets/img/palace.jpg" alt="">
+        <img src="assets/img/ph_mountains.jpg" alt="">
         <span class="stamp">${icon('camera')}</span>
         <svg class="postmark" viewBox="0 0 150 60"><path d="M2 12c25-12 50 12 75 0s50 12 73 0M2 30c25-12 50 12 75 0s50 12 73 0M2 48c25-12 50 12 75 0s50 12 73 0" fill="none" stroke="var(--c-ink)" stroke-width="3"/></svg>
       </figure>

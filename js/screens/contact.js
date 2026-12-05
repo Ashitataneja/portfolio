@@ -7,13 +7,13 @@ import { openCamera, grabFrame, askMotion, printPolaroid } from './polaroid.js';
 
 const OPTS = [ // clockwise from top
   { id: 'email', label: 'Email', icon: 'mail', head: 'Email Me', line: CONTACT.email, cta: 'Send an Email', href: () => `mailto:${CONTACT.email}`,
-    caption: 'Write to me!', linkLabel: 'Send an email', photo: 'palace' },
+    caption: 'Write to me!', linkLabel: 'Send an email', photo: 'ph_mountains' },
   { id: 'linkedin', label: 'LinkedIn', icon: 'linkedin', head: 'Find me on LinkedIn', line: 'Let’s connect professionally.', cta: 'Open LinkedIn', href: () => CONTACT.linkedin, ext: true,
-    caption: 'Let’s connect!', linkLabel: 'Open LinkedIn', photo: 'park' },
+    caption: 'Let’s connect!', linkLabel: 'Open LinkedIn', photo: 'ph_meadow' },
   { id: 'hello', label: 'Say Hello', icon: 'chat', head: 'Say Hello!', line: 'Got an idea, a question or just want to chat?', cta: 'Say Hello', href: () => `mailto:${CONTACT.email}?subject=${encodeURIComponent('Hello Ashita!')}`,
-    caption: 'Hello from me to you!', linkLabel: 'Say hello', photo: 'flowers' },
+    caption: 'Hello from me to you!', linkLabel: 'Say hello', photo: 'ph_daffodils' },
   { id: 'resume', label: 'Resume', icon: 'doc', head: 'My Resume', line: 'Education, experience and skills in one place.', cta: 'Download Resume', href: () => CONTACT.resume, ext: true,
-    caption: 'Here’s my resume', linkLabel: 'View resume', photo: 'sunset' },
+    caption: 'Here’s my resume', linkLabel: 'View resume', photo: 'ph_autumn' },
 ];
 // Selfies taken here live only in this tab's memory: never uploaded, never stored.
 const SHOTS = [];

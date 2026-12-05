@@ -296,7 +296,7 @@ export const PROJECTS = [
     ],
   },
   {
-    id: '05', slug: 'thesis', title: 'M.Des Thesis', short: 'Thesis',
+    id: '05', slug: 'thesis', img: 'proj_thesis', title: 'M.Des Thesis', short: 'Thesis',
     category: 'Research-led Product Design', year: '2026', cover: 'yellow', clip: 'hot', tilt: -4,
     description: 'My M.Des thesis at IIT Jodhpur: a research-heavy product design project, building a smart product for financial independence with visually impaired entrepreneurs in India.',
     meta: [{ icon: 'user', label: 'Institute', value: 'IIT Jodhpur' }, { icon: 'calendar', label: 'Status', value: 'In progress' }],
@@ -316,15 +316,16 @@ export const PROJECTS = [
 // Photography: every image comes from the supplied designs.
 // `caption` is the short description shown under each photo when it is opened. Edit them in your own words.
 export const PHOTOS = [
-  { id: 'sunset', img: 'sunset', alt: 'Sun setting behind trees and street lamps over the city', caption: 'Golden hour, when the whole city slows down.' },
-  { id: 'palace', img: 'palace', alt: 'White domed palace behind gardens of pink flowers', caption: 'White domes and a garden in full bloom.' },
-  { id: 'flowers', img: 'flowers', alt: 'Pink bougainvillea against a blue sky', caption: 'Bougainvillea against a perfectly blue sky.' },
-  { id: 'park', img: 'park', alt: 'Tree-lined path through a green park', caption: 'A quiet path under the trees, made for slow walks.' },
-  { id: 'college', img: 'college', alt: 'Cream heritage building with a central dome', caption: 'Old walls, afternoon light and a clock tower.' },
-  { id: 'cat', img: 'cat', alt: 'A tabby cat peeking over a ledge', caption: 'A curious neighbour who stopped to say hello.' },
+  { id: 'mountains', img: 'ph_mountains', alt: 'Snow-capped mountains under a pink and orange dawn sky', caption: 'Snow peaks catching the first pink light.' },
+  { id: 'daffodils', img: 'ph_daffodils', alt: 'Yellow daffodils seen from below against a bright sun and clouds', caption: 'Daffodils looking straight at the sun.' },
+  { id: 'meadow', img: 'ph_meadow', alt: 'Open grassland with a lone tree under a cloudy sky', caption: 'Big skies over open grassland.' },
+  { id: 'lake', img: 'ph_lake', alt: 'A calm lake with a rock formation and green trees', caption: 'A still lake on a clear afternoon.' },
+  { id: 'peak', img: 'ph_peak', alt: 'A misty mountain peak above a green forested valley', caption: 'Mist rolling off a green valley.' },
+  { id: 'pines', img: 'ph_pines', alt: 'Tall pine trees reflected in still water', caption: 'Tall pines, doubled in still water.' },
+  { id: 'autumn', img: 'ph_autumn', alt: 'A golden autumn tree beside a river', caption: 'Gold leaves by the river.' },
 ];
 export const MEMORY_LABEL = 'Places & Experiences';
-export const POSTCARD_PHOTOS = ['palace', 'flowers', 'sunset', 'park', 'cat'];
+export const POSTCARD_PHOTOS = ['mountains', 'daffodils', 'autumn', 'lake', 'pines'];
 
 // Writing: real posts from Ashita's blog (Medium and Substack). `body` holds the opening lines; full text lives at `url`.
 export const BLOG_URL = 'https://ashitata.framer.website/blog';
@@ -351,14 +352,14 @@ export const ABOUT_TILES = [
       { name: 'IGNOU', short: 'MA in Psychology', art: 'mind', bg: 'pink', cap: 'MA in Psychology, Indira Gandhi National Open University', years: '2021 to 2023' },
       { name: 'IIT Jodhpur', short: 'Master of Design', art: 'cap', bg: 'cream', cap: 'Master of Design (M.Des)', years: '2025 to 2027' } ] },
   { id: 'me', title: 'About Me', sub: 'A little about me.', img: 'ashita', frame: 'yellow', note: 'I’m curious about people to a slightly concerning degree, and I’ll always ask the second question.' },
-  { id: 'do', title: 'Things I Do', sub: 'Create. Explore. Design.', img: 'p05', frame: 'hot', note: 'Designing financial, AI and accessibility experiences.' },
-  { id: 'like', title: 'Things I Like', sub: 'A mix of interests.', img: 'flowers', frame: 'yellow', note: 'I walk to think and keep paper keepsakes from everywhere I go.' },
+  { id: 'do', title: 'Things I Do', sub: 'DIY, crafts and design.', img: 'ab_diy', frame: 'hot', note: 'DIY and craft projects, made by hand.' },
+  { id: 'like', title: 'Things I Like', sub: 'Skating, for one.', img: 'ab_skate', frame: 'yellow', note: 'One of the things I love: skating.' },
   { id: 'experience', title: 'Experience', sub: 'My journey so far.', img: 'p08', frame: 'pink', note: 'KPMG India, Sociowash and Karnival, before design school.',
     slides: [
       { name: 'KPMG India', short: 'Audit Analyst', art: 'audit', bg: 'cream', cap: 'Audit Analyst, auditing payments at Pine Labs', years: '2021' },
       { name: 'Sociowash', short: 'Senior Account Executive', art: 'megaphone', bg: 'pink', cap: 'Senior Account Executive, brand campaigns', years: '2022 to 2023' },
       { name: 'Karnival', short: 'Product Manager & Designer', art: 'laptop', bg: 'yellow', cap: 'Product Manager & Designer, analytics and POS', years: '2024 to 2025' } ] },
-  { id: 'facts', title: 'Random Facts', sub: 'Little fun facts.', img: 'cat', frame: 'yellow', note: 'I photograph ordinary streets until they stop looking ordinary.' },
+  { id: 'facts', title: 'Random Facts', sub: 'I complete my 10K every day.', img: 'ab_10k', frame: 'yellow', note: 'A random fact: I complete my 10K every single day.' },
 ];
 
 // About details (Screen 17).

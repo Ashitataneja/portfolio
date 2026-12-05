@@ -6,8 +6,8 @@ import { play } from '../sound.js';
 
 // Pile layout echoes the design: [left%, top%, width%, rotation, z]
 const PILE = {
-  cat: [4, 26, 20, -7, 1], college: [9, 3, 36, -8, 2], park: [61, 0, 30, 6, 3],
-  flowers: [0, 33, 35, -11, 4], palace: [63, 33, 31, 9, 5], sunset: [32, 14, 37, 4, 6],
+  lake: [2, 4, 29, -8, 1], mountains: [33, 0, 31, 4, 3], meadow: [66, 3, 30, 7, 2],
+  daffodils: [0, 40, 30, -10, 4], pines: [24, 30, 24, -5, 5], peak: [46, 34, 22, 6, 6], autumn: [66, 38, 31, 9, 7],
 };
 
 export async function render(_, { go }) {
