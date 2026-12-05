@@ -60,6 +60,7 @@ export async function render() {
       <span class="ccam__flash" aria-hidden="true"></span>
       ${deco('burst', 'burst', 'right:-6%;top:-4%;transform:rotate(15deg)')}
     </div>
+    <div class="ccam__acts-out"></div>
     <div class="pol-host" role="dialog" aria-modal="true" aria-label="Your instant photo" hidden><button class="icon-btn pol-host__x" type="button" aria-label="Close photo">${icon('close')}</button></div>
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);
@@ -94,6 +95,10 @@ export async function render() {
       </div>
     </div>`;
     screen.querySelector('.ccam__snap').addEventListener('click', snap);
+    // phones: the same actions sit under the camera, where there is room for them
+    const out = el.querySelector('.ccam__acts-out');
+    out.innerHTML = screen.querySelector('.ccam__acts').outerHTML;
+    out.querySelector('.ccam__snap').addEventListener('click', snap);
   }
   // --- photo booth: selfie (with permission) or one of Ashita's photos, printed as a polaroid ---
   let stream = null, pol = null, snapping = false;

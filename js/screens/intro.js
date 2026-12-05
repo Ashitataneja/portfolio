@@ -55,7 +55,7 @@ export async function render() {
         </div>
         ${cameraFrontSVG()}
       </div>
-      <p class="note fc-tip tilt-r">Click the photo<br>to step into my<br>design world!</p>
+      <p class="note fc-tip tilt-r">Click the photo <br>to step into my <br>design world!</p>
       ${deco('deco-cursor deco-cursor--w fc-cursor', 'cursor', '')}
     </div>
     <button class="btn btn--sm intro__skip" type="button">Skip intro ${'<svg aria-hidden="true"><use href="#i-arrow-r"/></svg>'}</button>

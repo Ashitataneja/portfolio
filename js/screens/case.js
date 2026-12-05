@@ -83,6 +83,7 @@ export async function render({ id, stage }, { go }) {
     shutterBtn.querySelector('.sr-only').textContent = last ? `Finish the ${p.title} case study` : `Next stage: ${STAGES[i + 1].name}`;
     el.querySelector('.case__shutter-label').textContent = last ? 'Finish' : 'Next';
     const cb = stageEl.querySelector('.case__card-body'); if (cb) cb.scrollTop = 0;
+    if (matchMedia('(max-width: 760px)').matches) window.scrollTo({ top: 0, behavior: 'auto' });
     store.set(st => ({ caseStage: { ...st.caseStage, [p.id]: i } }));
     history.replaceState(null, '', `#/work/${p.id}/case/${i + 1}`);
     document.title = `${s.name} · ${p.title} · Ashita Taneja`;

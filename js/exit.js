@@ -89,6 +89,6 @@ export function mountExitIntent() {
   // Mobile / touch: a persistent, unobtrusive postcard entry point
   const fab = h(`<a class="postcard-fab" href="#/postcard" aria-label="Make a postcard to take with you">${icon('image')}<span>Postcard</span></a>`);
   document.body.appendChild(fab);
-  const sync = () => fab.classList.toggle('is-available', store.get().introSeen && !onPostcard() && !location.hash.match(/^#\/?$|#\/intro/));
+  const sync = () => fab.classList.toggle('is-available', store.get().introSeen && !onPostcard() && !/^#\/?$|#\/intro|#\/booth|\/case\/|#\/archive\/.+/.test(location.hash));
   addEventListener('routechange', sync); sync();
 }
