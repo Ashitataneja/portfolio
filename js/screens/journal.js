@@ -45,16 +45,16 @@ export async function render(_, { go }) {
         <div class="book__page nb__page">
           <h2 class="sr-only">Entries</h2>
           <ul class="entries">${ARTICLES.map(a => `
-            <li><a class="entry${a.slug === st.journalLast ? ' is-last' : ''}" href="#/notes/${a.slug}" data-slug="${a.slug}" data-sound="none">
+            <li><a class="entry" href="#/notes/${a.slug}" data-slug="${a.slug}" data-sound="none">
               <span class="entry__img">${img(a.img, '')}</span>
               <span class="entry__txt"><b>${esc(a.title)}</b><span>${esc(a.subtitle)}</span><small>${[a.date, a.read, a.source].filter(Boolean).map(esc).join(' • ')}</small></span>
               <span class="entry__go" aria-hidden="true">${icon('chev-r')}</span>
             </a></li>`).join('')}</ul>
+          <button class="btn btn--sm entries__more" type="button" aria-expanded="false">View ${ARTICLES.length - 2} more entries ${icon('chev-r')}</button>
         </div>
         ${bookTabs()}
       </div>
     </div>
-    <a class="btn btn--sm journal__back" href="#/home">${icon('arrow-l')} Back to home</a>
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);
 
@@ -75,6 +75,13 @@ export async function render(_, { go }) {
     await wait(700);
     el.querySelector('.entry').focus({ preventScroll: true });
   }
+  const more = el.querySelector('.entries__more');
+  if (st.journalAll) { list.classList.add('is-all'); more.hidden = true; }
+  more.addEventListener('click', () => {
+    list.classList.add('is-all'); more.hidden = true; more.setAttribute('aria-expanded', 'true');
+    store.set({ journalAll: true });
+    list.querySelectorAll('.entry')[2]?.focus();
+  });
   cover.addEventListener('click', () => { book.classList.contains('is-open') ? el.querySelector('.entry').focus() : openBook(); });
 
   el.querySelectorAll('.entry').forEach(a => a.addEventListener('click', async e => {

@@ -33,7 +33,6 @@ export async function render(_, { go }) {
       <svg viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="${Array.from({ length: 40 }, (_, i) => { const r = i % 2 ? 41 : 48, a = i * Math.PI / 20; return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a) * .78).toFixed(1)}`; }).join(' ')}" fill="var(--c-yellow)" stroke="var(--c-ink)" stroke-width="2.4"/></svg>
       <b>Explore<br>memories</b>
     </a>
-    <a class="btn btn--sm archive__back" href="#/home">${icon('arrow-l')} Back to home</a>
     ${deco('deco-cursor archive__cursor', 'cursor', '')}
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);

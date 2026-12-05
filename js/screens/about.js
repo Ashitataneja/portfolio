@@ -13,10 +13,13 @@ export async function render(_, { go }) {
     <header class="about__head">
       ${title('About me', { id: 'ab-h', cls: 'tilt-l' })}
       <p class="tag about__tag">Scratch to discover more!</p>
+      <div class="about__bar">
+        <p class="about__count" aria-live="polite"></p>
+        <a class="btn btn--case btn--sm about__profile" href="#/about/profile">View my profile ${icon('arrow-r')}</a>
+      </div>
     </header>
     ${deco('burst', 'burst', 'left:46%;top:3%;transform:rotate(-10deg)')}
     ${deco('burst', 'burst', 'left:6%;top:36%;transform:rotate(200deg)')}
-    <a class="btn btn--case btn--sm about__skip" href="#/about/profile">Skip the Scratch ${icon('arrow-r')}</a>
     <p class="note about__bubble">${esc(PROFILE.aboutBubble)}</p>
     <p class="sr-only" id="scratch-help">Scratch or brush across a tile with your mouse, finger or pen to reveal it. Keyboard users: focus a tile and press Enter or Space to brush it clean.</p>
     <ul class="tiles">${ABOUT_TILES.map((t, k) => `
@@ -31,13 +34,13 @@ export async function render(_, { go }) {
           </div>
           <h2 class="tile__title">${esc(t.title)}</h2>
           <p class="tile__sub">${esc(t.sub)}</p>
+          <p class="tile__more" aria-hidden="true">${esc(t.note)}</p>
           <span class="tile__badge" aria-hidden="true">${icon('check')}</span>
         </div>
       </li>`).join('')}</ul>
-    <p class="about__count" aria-live="polite"></p>
     <div class="about__cloud"><span>Let’s<br>see what<br>else there is…</span></div>
     ${deco('sparkle sparkle--y twinkle', 'sparkle', 'right:3%;top:58%;width:40px')}
-    <a class="btn btn--case about__profile" href="#/about/profile">View My Profile ${icon('arrow-r')}</a>
+
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);
 
@@ -233,13 +236,13 @@ export function stickerText(x, text, X, Y, size, col, rot = 0, lines = [text]) {
 async function keepsake(ids) {
   const back = h(`<div class="modal-backdrop keepsake" role="dialog" aria-modal="true" aria-labelledby="ks-h">
     <div class="keepsake__card">
+      <button class="icon-btn icon-btn--pink keepsake__x" type="button" data-close aria-label="Close">${icon('close')}</button>
       <h2 id="ks-h" class="keepsake__h">You revealed everything! 🎉</h2>
       <p>Here’s a snapshot keepsake of what you discovered.</p>
       <div class="keepsake__preview"><span class="keepsake__loading">Developing…</span></div>
       <div class="keepsake__btns">
         <button class="btn btn--primary" type="button" data-dl data-sound="shutter" disabled>${icon('download')} Save snapshot</button>
         <a class="btn" href="#/about/profile" data-prof>View my profile ${icon('arrow-r')}</a>
-        <button class="btn" type="button" data-close>Close</button>
       </div>
     </div>
   </div>`);

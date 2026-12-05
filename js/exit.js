@@ -89,6 +89,10 @@ export function mountExitIntent() {
   // Mobile / touch: a persistent, unobtrusive postcard entry point
   const fab = h(`<a class="postcard-fab" href="#/postcard" aria-label="Make a postcard to take with you">${icon('image')}<span>Postcard</span></a>`);
   document.body.appendChild(fab);
-  const sync = () => fab.classList.toggle('is-available', store.get().introSeen && !onPostcard() && !/^#\/?$|#\/intro|#\/booth|\/case\/|#\/archive\/.+/.test(location.hash));
+  // Phones: it sits in the top bar next to accessibility, so it never covers content on any screen.
+  const phone = matchMedia('(max-width: 760px)');
+  const sync = () => fab.classList.toggle('is-available', store.get().introSeen && !onPostcard() && !/^#\/?$|#\/intro/.test(location.hash)
+    && (phone.matches || !/#\/booth|\/case\/|#\/archive\/.+/.test(location.hash)));
+  phone.addEventListener?.('change', sync);
   addEventListener('routechange', sync); sync();
 }

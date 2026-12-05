@@ -1,21 +1,41 @@
 // Photo booth (camera button on Home): live camera, swipeable filter circles, AT logo on every photo.
-// No camera? The filters work on Ashita's photo instead.
-import { h, title, icon, esc, logo, announce, reducedMotion, downloadBlob, loadImage, trapFocus } from '../ui.js';
+// Faces are tracked (js/facetrack.js), so filters sit on the face and tilt with it.
+import { h, title, icon, esc, logo, announce, reducedMotion, downloadBlob, trapFocus } from '../ui.js';
 import { play } from '../sound.js';
+import { loadTracker, readFace } from '../facetrack.js';
 
-// ---- filter drawings (face assumed centred in the oval guide) ----
-const face = (w, hh) => ({ cx: w * .5, cy: hh * .47, fw: w * .42 });
+// ---- where the face is: tracked when possible, otherwise the oval guide ----
+let TRACK = null, VW = 1, VH = 1;
+const face = (w, hh) => {
+  if (!TRACK) return { cx: w * .5, cy: hh * .47, fw: w * .42, rot: 0 };
+  const s = Math.max(w / VW, hh / VH), ox = (w - VW * s) / 2, oy = (hh - VH * s) / 2;
+  const fw = TRACK.fw * VW * s * 1.05;
+  return { cx: ox + TRACK.ex * VW * s, cy: oy + TRACK.ny * VH * s - fw * .12, fw, rot: TRACK.rot };
+};
+// Soft, shaded shapes (no cartoon outlines) so the props read as part of the photo.
 const ear = (x, cx, cy, wd, ht, rot, fill, inner) => {
   x.save(); x.translate(cx, cy); x.rotate(rot);
-  x.beginPath(); x.ellipse(0, 0, wd, ht, 0, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); x.lineWidth = wd * .12; x.strokeStyle = '#111'; x.stroke();
-  if (inner) { x.beginPath(); x.ellipse(0, ht * .15, wd * .55, ht * .62, 0, 0, Math.PI * 2); x.fillStyle = inner; x.fill(); }
+  x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = wd * .5; x.shadowOffsetY = wd * .12;
+  const g = x.createRadialGradient(-wd * .3, -ht * .3, wd * .1, 0, 0, Math.max(wd, ht));
+  g.addColorStop(0, shade(fill, 30)); g.addColorStop(.7, fill); g.addColorStop(1, shade(fill, -40));
+  x.beginPath(); x.ellipse(0, 0, wd, ht, 0, 0, Math.PI * 2); x.fillStyle = g; x.fill();
+  x.shadowColor = 'transparent';
+  if (inner) { const gi = x.createRadialGradient(0, ht * .2, 0, 0, ht * .15, ht * .7); gi.addColorStop(0, shade(inner, 20)); gi.addColorStop(1, shade(inner, -25));
+    x.beginPath(); x.ellipse(0, ht * .15, wd * .55, ht * .62, 0, 0, Math.PI * 2); x.fillStyle = gi; x.fill(); }
   x.restore();
 };
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, v + amt));
+  return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`;
+}
 const tri = (x, pts, fill, inner) => {
+  x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 14; x.shadowOffsetY = 4;
   x.beginPath(); pts.forEach(([a, b], k) => (k ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath();
-  x.fillStyle = fill; x.fill(); x.lineWidth = 6; x.strokeStyle = '#111'; x.lineJoin = 'round'; x.stroke();
+  const ys = pts.map(p => p[1]), g = x.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys));
+  g.addColorStop(0, shade(fill, -30)); g.addColorStop(1, fill);
+  x.fillStyle = g; x.lineJoin = 'round'; x.lineWidth = 8; x.strokeStyle = g; x.stroke(); x.fill(); x.restore();
   if (inner) { const [p0, p1, p2] = pts; const c = [(p0[0] + p1[0] + p2[0]) / 3, (p0[1] + p1[1] + p2[1]) / 3];
-    x.beginPath(); pts.forEach(([a, b], k) => { const q = [c[0] + (a - c[0]) * .55, c[1] + (b - c[1]) * .55]; k ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath(); x.fillStyle = inner; x.fill(); }
+    x.beginPath(); pts.forEach(([a, b], k) => { const q = [c[0] + (a - c[0]) * .55, c[1] + (b - c[1]) * .55]; k ? x.lineTo(...q) : x.moveTo(...q); }); x.closePath(); x.fillStyle = inner; x.globalAlpha = .85; x.fill(); x.globalAlpha = 1; }
 };
 const star = (x, cx, cy, r, fill) => {
   x.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * .32 : r; x.lineTo(cx + rr * Math.sin(a), cy - rr * Math.cos(a)); }
@@ -25,11 +45,15 @@ const heart = (x, cx, cy, r, fill) => {
   x.beginPath(); x.moveTo(cx, cy + r); x.bezierCurveTo(cx - r * 2, cy - r * .2, cx - r * .8, cy - r * 1.6, cx, cy - r * .5);
   x.bezierCurveTo(cx + r * .8, cy - r * 1.6, cx + r * 2, cy - r * .2, cx, cy + r); x.fillStyle = fill; x.fill(); x.lineWidth = Math.max(2, r * .16); x.strokeStyle = '#111'; x.stroke();
 };
-const nose = (x, cx, cy, r, fill) => { x.beginPath(); x.ellipse(cx, cy, r, r * .72, 0, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); x.lineWidth = r * .16; x.strokeStyle = '#111'; x.stroke();
-  x.beginPath(); x.ellipse(cx - r * .3, cy - r * .25, r * .22, r * .14, -.4, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,.8)'; x.fill(); };
-const whiskers = (x, cx, cy, s) => { x.strokeStyle = '#111'; x.lineWidth = s * .03; x.lineCap = 'round';
+const nose = (x, cx, cy, r, fill) => {
+  const g = x.createRadialGradient(cx - r * .3, cy - r * .3, r * .05, cx, cy, r * 1.1); g.addColorStop(0, shade(fill, 60)); g.addColorStop(.5, fill); g.addColorStop(1, shade(fill, -30));
+  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = r * .6; x.shadowOffsetY = r * .15;
+  x.beginPath(); x.ellipse(cx, cy, r, r * .72, 0, 0, Math.PI * 2); x.fillStyle = g; x.fill(); x.restore();
+  x.beginPath(); x.ellipse(cx - r * .3, cy - r * .28, r * .22, r * .12, -.4, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,.75)'; x.fill(); };
+const whiskers = (x, cx, cy, s) => { x.strokeStyle = 'rgba(30,20,20,.7)'; x.lineWidth = s * .012; x.lineCap = 'round';
   for (const d of [-1, 1]) for (const k of [-1, 0, 1]) { x.beginPath(); x.moveTo(cx + d * s * .18, cy + k * s * .06); x.lineTo(cx + d * s * .6, cy + k * s * .14); x.stroke(); } };
-const cheeks = (x, f, col) => { for (const d of [-1, 1]) { x.beginPath(); x.ellipse(f.cx + d * f.fw * .3, f.cy + f.fw * .18, f.fw * .11, f.fw * .07, 0, 0, Math.PI * 2); x.fillStyle = col; x.fill(); } };
+const cheeks = (x, f, col) => { for (const d of [-1, 1]) { const cx = f.cx + d * f.fw * .3, cy = f.cy + f.fw * .2, g = x.createRadialGradient(cx, cy, 0, cx, cy, f.fw * .13);
+  g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, f.fw * .14, f.fw * .09, 0, 0, Math.PI * 2); x.fill(); } };
 
 export const FILTERS = [
   { id: 'none', name: 'Original', swatch: '#ffffff', glyph: '📷', css: 'none', draw: null },
@@ -38,7 +62,7 @@ export const FILTERS = [
     ear(x, f.cx - f.fw * .55, f.cy - f.fw * .45, f.fw * .2, f.fw * .42, .5, '#8A5A35', '#B9825A');
     ear(x, f.cx + f.fw * .55, f.cy - f.fw * .45, f.fw * .2, f.fw * .42, -.5, '#8A5A35', '#B9825A');
     nose(x, f.cx, f.cy + f.fw * .12, f.fw * .1, '#2a1a12');
-    x.beginPath(); x.ellipse(f.cx, f.cy + f.fw * .4, f.fw * .09, f.fw * .14, 0, 0, Math.PI * 2); x.fillStyle = '#F37A9A'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#111'; x.stroke(); } },
+    { const ty = f.cy + f.fw * .52, g = x.createLinearGradient(0, ty - f.fw * .1, 0, ty + f.fw * .16); g.addColorStop(0, '#c9445f'); g.addColorStop(1, '#ff8aa5'); x.beginPath(); x.ellipse(f.cx, ty, f.fw * .085, f.fw * .14, 0, 0, Math.PI * 2); x.fillStyle = g; x.fill(); x.fillStyle = 'rgba(150,30,60,.5)'; x.fillRect(f.cx - 1.5, ty - f.fw * .08, 3, f.fw * .14); } } },
   { id: 'kitty', name: 'Kitty', swatch: '#F996D8', glyph: '🐱', css: 'saturate(1.15) brightness(1.04)', draw(x, w, hh) {
     const f = face(w, hh), s = f.fw;
     tri(x, [[f.cx - s * .62, f.cy - s * .45], [f.cx - s * .5, f.cy - s * 1.05], [f.cx - s * .15, f.cy - s * .68]], '#F7F0E6', '#F996D8');
@@ -94,24 +118,31 @@ function stamp(x, w, hh) {
   x.restore();
 }
 
+// Draws the current filter, turned with the head when the face is tracked.
+let current = 0;
+function drawFilter(x, w, hh, t) {
+  const F = FILTERS[current]; if (!F.draw) return;
+  const f = face(w, hh);
+  x.save(); x.translate(f.cx, f.cy); x.rotate(f.rot || 0); x.translate(-f.cx, -f.cy);
+  F.draw(x, w, hh, t); x.restore();
+}
+
 export async function render() {
+  TRACK = null;
   const el = h(`<section class="screen booth bg-grid" aria-labelledby="booth-h">
     ${logo()}
     <header class="booth__head">
       ${title('Photo booth', { id: 'booth-h', cls: 'tilt-l' })}
       <p class="tag booth__tag">Pick a filter. Strike a pose.</p>
     </header>
-    <a class="btn btn--sm booth__back" href="#/home">${icon('arrow-l')} Back to home</a>
     <div class="booth__cam">
       <div class="booth__finder">
         <video class="booth__video" playsinline muted autoplay hidden></video>
-        <img class="booth__fallback" src="assets/img/ashita.jpg" alt="" hidden>
         <canvas class="booth__fx" aria-hidden="true"></canvas>
         <span class="booth__guide" aria-hidden="true"></span>
         <div class="booth__start">
-          <p>Allow your camera to try the filters on yourself.</p>
+          <p>Turn on your camera to try the filters. Nothing is recorded or uploaded.</p>
           <button class="btn btn--primary" type="button" data-start>${icon('camera')} Turn on camera</button>
-          <button class="btn btn--sm" type="button" data-me>Try them on me instead</button>
         </div>
         <span class="booth__flash" aria-hidden="true"></span>
         <span class="booth__count" aria-live="assertive"></span>
@@ -127,7 +158,7 @@ export async function render() {
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);
 
-  const video = el.querySelector('.booth__video'), fallback = el.querySelector('.booth__fallback');
+  const video = el.querySelector('.booth__video');
   const fx = el.querySelector('.booth__fx'), fctx = fx.getContext('2d');
   const list = el.querySelector('.booth__filters'), items = [...list.children];
   const nameEl = el.querySelector('.booth__name'), startBox = el.querySelector('.booth__start');
@@ -138,12 +169,11 @@ export async function render() {
   function setActive(n, { scroll = true, quiet = false } = {}) {
     n = Math.max(0, Math.min(FILTERS.length - 1, n));
     if (n !== k && !quiet) play('tick');
-    k = n;
+    k = n; current = n;
     items.forEach((li, j) => { li.classList.toggle('is-on', j === k); li.setAttribute('aria-selected', j === k); });
     list.setAttribute('aria-activedescendant', '');
     nameEl.textContent = FILTERS[k].name;
-    const media = source === 'cam' ? video : fallback;
-    media.style.filter = FILTERS[k].css;
+    video.style.filter = FILTERS[k].css;
     if (scroll) list.scrollTo({ left: centreOf(items[k]), behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
   let scrollT = 0;
@@ -168,27 +198,34 @@ export async function render() {
     const r = fx.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     if (fx.width !== Math.round(r.width * dpr)) { fx.width = Math.round(r.width * dpr); fx.height = Math.round(r.height * dpr); }
     fctx.clearRect(0, 0, fx.width, fx.height);
-    if (source) FILTERS[k].draw?.(fctx, fx.width, fx.height, t);
+    if (tracker && video.readyState >= 2) { VW = video.videoWidth; VH = video.videoHeight; TRACK = readFace(tracker, video, TRACK); }
+    if (source) drawFilter(fctx, fx.width, fx.height, t);
+    el.classList.toggle('is-tracked', !!TRACK);
     raf = requestAnimationFrame(loop);
   }
-  async function start(useCam) {
-    if (useCam && navigator.mediaDevices?.getUserMedia) {
+  let tracker = null;
+  async function start() {
+    if (navigator.mediaDevices?.getUserMedia) {
       try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1080 } }, audio: false }); }
       catch { stream = null; }
     }
     if (!alive) { stream?.getTracks().forEach(t => t.stop()); return; }
-    if (stream) { video.srcObject = stream; video.hidden = false; fallback.hidden = true; source = 'cam'; try { await video.play(); } catch { /* */ } }
-    else { fallback.hidden = false; video.hidden = true; source = 'me'; if (useCam) announce('No camera, so here are the filters on Ashita’s photo.'); }
+    if (!stream) {
+      startBox.querySelector('p').textContent = 'The camera is blocked or not available. Allow camera access in your browser settings, then try again.';
+      announce('Camera not available.');
+      return;
+    }
+    video.srcObject = stream; video.hidden = false; source = 'cam'; try { await video.play(); } catch { /* */ }
+    loadTracker().then(t => { if (alive) tracker = t; });
     startBox.hidden = true; el.classList.add('is-live');
     setActive(k, { quiet: true });
     list.focus({ preventScroll: true });
   }
-  el.querySelector('[data-start]').addEventListener('click', () => start(true));
-  el.querySelector('[data-me]').addEventListener('click', () => start(false));
+  el.querySelector('[data-start]').addEventListener('click', start);
 
   // ---- capture ----
   async function capture() {
-    if (!source) return start(true);
+    if (!source) return start();
     const cnt = el.querySelector('.booth__count');
     for (const n of ['3', '2', '1']) { cnt.textContent = n; play('tick'); await new Promise(r => setTimeout(r, reducedMotion() ? 120 : 600)); }
     cnt.textContent = '';
@@ -196,12 +233,11 @@ export async function render() {
     const fl = el.querySelector('.booth__flash'); fl.classList.remove('is-on'); void fl.offsetWidth; fl.classList.add('is-on');
     await document.fonts.load('44px "Titan One"').catch(() => {});
     const S = 1080, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
-    const m = source === 'cam' ? video : fallback;
-    const mw = m.videoWidth || m.naturalWidth, mh = m.videoHeight || m.naturalHeight, sq = Math.min(mw, mh);
-    x.save(); if (source === 'cam') { x.translate(S, 0); x.scale(-1, 1); }
+    const m = video, mw = m.videoWidth, mh = m.videoHeight, sq = Math.min(mw, mh);
+    x.save(); x.translate(S, 0); x.scale(-1, 1);
     x.filter = FILTERS[k].css === 'none' ? 'none' : FILTERS[k].css;
     x.drawImage(m, (mw - sq) / 2, (mh - sq) / 2, sq, sq, 0, 0, S, S); x.restore(); x.filter = 'none';
-    FILTERS[k].draw?.(x, S, S, performance.now());
+    drawFilter(x, S, S, performance.now());
     stamp(x, S, S);
     showResult(c);
   }

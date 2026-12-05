@@ -175,7 +175,7 @@ export const PROJECTS = [
   },
   {
     id: '03', slug: 'aangan', img: 'proj_aangan', title: 'Aangan', short: 'Aangan',
-    category: 'Family Reconnection App', year: '2026', cover: 'yellow', clip: 'yellow', tilt: 2,
+    category: 'UX Research & Mobile Design', year: '2026', cover: 'yellow', clip: 'yellow', tilt: 2,
     description: 'A family app shaped like an Indian village courtyard, helping people aged 40 to 60 stay close to family who live far away.',
     meta: [{ icon: 'user', label: 'Role', value: 'Solo Researcher & Designer' }, { icon: 'calendar', label: 'Duration', value: '4 Months' }],
     stages: [
@@ -236,7 +236,7 @@ export const PROJECTS = [
   },
   {
     id: '04', slug: 'karnival-bi', title: 'Karnival BI', short: 'Karnival BI',
-    category: 'Product Design · BI Dashboard', year: '2025', cover: 'pink', clip: 'pink', tilt: -3,
+    category: 'Product Design', year: '2025', cover: 'pink', clip: 'pink', tilt: -3,
     description: 'A business intelligence dashboard for Karnival that turns data into decisions.',
     meta: [{ icon: 'user', label: 'Role', value: 'Product Designer, team of 2' }, { icon: 'calendar', label: 'Duration', value: '6+ Months' }],
     stages: [
@@ -296,8 +296,8 @@ export const PROJECTS = [
   },
   {
     id: '05', slug: 'thesis', title: 'M.Des Thesis', short: 'Thesis',
-    category: 'Accessibility Research', year: '2026', cover: 'yellow', clip: 'hot', tilt: -4,
-    description: 'My M.Des thesis at IIT Jodhpur on accessible financial tools for visually impaired entrepreneurs in India.',
+    category: 'Research-led Product Design', year: '2026', cover: 'yellow', clip: 'hot', tilt: -4,
+    description: 'My M.Des thesis at IIT Jodhpur: a research-heavy product design project, building a smart product for financial independence with visually impaired entrepreneurs in India.',
     meta: [{ icon: 'user', label: 'Institute', value: 'IIT Jodhpur' }, { icon: 'calendar', label: 'Status', value: 'In progress' }],
     stages: [
       { name: 'Context', title: 'Understanding the problem space and the users.',

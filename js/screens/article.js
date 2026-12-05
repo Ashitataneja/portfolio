@@ -11,13 +11,15 @@ const spread = a => {
     ${title(a.title, { tag: 'h2', cls: 'is-case sheet__title' })}
     <p class="sheet__meta">${a.date ? `<span>${icon('calendar')} <time>${esc(a.date)}</time></span>` : ''}${a.read ? `<span>${icon('clock')} ${esc(a.read)}</span>` : ''}<span>${icon('notes')} ${esc(a.source)}</span></p>
     <figure class="sheet__fig">${img(a.img, '', 'loading="eager"')}</figure>
-    ${prev ? `<a class="sheet__turn sheet__turn--prev" href="#/notes/${prev.slug}" data-dir="-1" data-sound="none">${icon('arrow-l')} Previous<span class="sr-only">: ${esc(prev.title)}</span></a>` : ''}
   </div>
   <div class="nb__right">
     <p class="sheet__sub">${esc(a.subtitle)}</p>
     <div class="sheet__excerpt">${(a.body || []).map(t => `<p class="sheet__p">${esc(t)}</p>`).join('')}</div>
     <a class="btn btn--primary sheet__read" href="${esc(a.url)}" target="_blank" rel="noopener">Read the full post on ${esc(a.source)} ${icon('arrow-r')}<span class="sr-only"> (opens in a new tab)</span></a>
-    ${next ? `<a class="sheet__turn sheet__turn--next" href="#/notes/${next.slug}" data-dir="1" data-sound="none">Next ${icon('arrow-r')}<span class="sr-only">: ${esc(next.title)}</span></a>` : ''}
+    <nav class="sheet__pager" aria-label="More entries">
+      ${prev ? `<a class="sheet__turn sheet__turn--prev" href="#/notes/${prev.slug}" data-dir="-1" data-sound="none">${icon('arrow-l')} Previous<span class="sr-only">: ${esc(prev.title)}</span></a>` : '<span></span>'}
+      ${next ? `<a class="sheet__turn sheet__turn--next" href="#/notes/${next.slug}" data-dir="1" data-sound="none">Next ${icon('arrow-r')}<span class="sr-only">: ${esc(next.title)}</span></a>` : '<span></span>'}
+    </nav>
   </div>`;
 };
 
@@ -33,7 +35,6 @@ export async function render({ slug }, { go }) {
       <div class="nb__page nb__spread">${spread(a)}</div>
       ${bookTabs()}
     </article>
-    <a class="btn btn--sm journal__back" href="#/notes" data-sound="page">${icon('arrow-l')} Back to journal</a>
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);
   const page = el.querySelector('.nb__spread');

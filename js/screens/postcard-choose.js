@@ -14,7 +14,7 @@ export async function render(_, { go }) {
   const back = store.get().lastRoute || '#/home';
 
   const el = h(`<section class="screen pchoose bg-grid" aria-labelledby="pc-h">
-    ${logo()}
+    ${logo([back.slice(1)], 'where you were')}
     <header class="pchoose__head">
       ${title('Choose a\nphotograph', { id: 'pc-h', cls: 'tilt-l' })}
       <p class="tag pchoose__tag">Choose a moment to take with you.</p>
@@ -28,7 +28,6 @@ export async function render(_, { go }) {
     </div>
     <button class="icon-btn icon-btn--pink pchoose__arrow pchoose__arrow--l" type="button" aria-label="Select previous photograph">${icon('arrow-l')}</button>
     <button class="icon-btn icon-btn--pink pchoose__arrow pchoose__arrow--r" type="button" aria-label="Select next photograph">${icon('arrow-r')}</button>
-    <a class="btn pchoose__back" href="${esc(back)}">${icon('arrow-l')} Back to website</a>
     <a class="btn btn--primary btn--lg pchoose__go" data-sound="shutter" href="#" aria-disabled="true">Continue ${icon('arrow-r')}</a>
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
   </section>`);

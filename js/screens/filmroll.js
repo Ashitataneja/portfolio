@@ -26,7 +26,6 @@ export async function render({ photo }, { go }) {
     <div class="film__ctrls"><button class="icon-btn film__nav film__nav--l" type="button" data-sound="none" aria-label="Previous frame">${icon('chev-l')}</button>
       <button class="icon-btn film__nav film__nav--r" type="button" data-sound="none" aria-label="Next frame">${icon('chev-r')}</button></div>
     <p class="filmroll__caption sr-only"></p>
-    <a class="btn btn--sm filmroll__back" href="#/archive">${icon('arrow-l')} Back to gallery</a>
     <p class="filmroll__label btn btn--primary btn--lg" aria-hidden="true">${icon('pin')} ${esc(MEMORY_LABEL)}</p>
     <div class="stripes stripes--br" aria-hidden="true"></div>
   </section>`);
@@ -62,7 +61,10 @@ export async function render({ photo }, { go }) {
   // swipe on touch
   let sx = null;
   track.addEventListener('pointerdown', e => { sx = e.clientX; });
-  track.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 50) { const n = i + (e.clientX < sx ? 1 : -1); if (n >= 0 && n < PHOTOS.length) show(n); } sx = null; });
+  let swiped = false;
+  track.addEventListener('pointerup', e => { swiped = false; if (sx !== null && Math.abs(e.clientX - sx) > 40) { swiped = true; const n = i + (e.clientX < sx ? 1 : -1); if (n >= 0 && n < PHOTOS.length) show(n); } sx = null; });
+  track.addEventListener('pointercancel', () => { sx = null; });
+  track.addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.preventDefault(); swiped = false; } }, true);
 
   let closeLightbox = null;
   function lightbox() {

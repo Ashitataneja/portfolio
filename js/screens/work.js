@@ -36,14 +36,15 @@ export async function landOn(fly, selector, cover) {
   for (let k = 0; k < 40 && !target; k++) { await new Promise(r => requestAnimationFrame(r)); target = document.querySelector(`#main ${selector}`); }
   if (!target) { fly.remove(); cover?.remove(); return; }
   target.style.visibility = 'hidden';
-  // Re-anchor the flying card at its current box, then scale it (as one piece) onto the target box.
-  const a = fly.getBoundingClientRect(), b = target.getBoundingClientRect(), w0 = fly.offsetWidth;
-  fly.getAnimations().forEach(an => an.cancel());
-  Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', transformOrigin: '0 0', transform: `scale(${a.width / w0})` });
-  await fly.animate([
-    { transform: `scale(${a.width / w0})` },
-    { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / w0})` },
-  ], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished;
+  // Freeze the photo exactly where it is (no jump), then glide straight onto the target, keeping the
+  // same transform origin so the path never swings sideways.
+  fly.getAnimations().forEach(an => { try { an.commitStyles(); } catch { /* */ } an.cancel(); });
+  fly.style.transformOrigin = '50% 0';
+  const bx = target.getBoundingClientRect(), w0 = fly.offsetWidth, s = bx.width / w0;
+  const end = `translate(${bx.left - fly.offsetLeft - w0 / 2 + (w0 * s) / 2}px, ${bx.top - fly.offsetTop}px) scale(${s}) rotate(0deg)`;
+  fly.querySelector('.cap')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+  await fly.animate([{ transform: getComputedStyle(fly).transform }, { transform: end }],
+    { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished;
   if (cover) { await cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished; cover.remove(); }
   target.style.visibility = '';
   fly.remove();
@@ -54,10 +55,9 @@ export async function render(_, { go }) {
   const rows = [PROJECTS];   // one clothesline, five projects
   const el = h(`<section class="screen work bg-grid" aria-labelledby="work-h">
     ${logo()}
-    <a class="btn btn--sm work__back" href="#/home">${icon('arrow-l')} Back to home</a>
     <header class="work__head">
       ${title('Work', { id: 'work-h' })}
-      <p class="note work__tag tilt-l">Designing for people,<br>one project at a time.</p>
+      <p class="tag work__tag">Designing for people, one project at a time.</p>
     </header>
     ${deco('sparkle twinkle', 'sparkle', 'right:16%;top:11%')}
     <div class="lines" role="region" aria-label="Projects">

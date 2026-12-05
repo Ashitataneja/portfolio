@@ -14,7 +14,7 @@ route('/booth', S('booth'), 'booth');
 route('/navigate', () => Promise.resolve({ render: (_, { go }) => { go('#/booth', { replace: true }); return { el: document.createElement('div'), noEnter: true }; } }), 'navigate');
 route('/work', S('work'), 'work');
 route('/work/:id', S('project'), 'project');
-route('/work/:id/overview', S('overview'), 'overview');
+route('/work/:id/overview', () => Promise.resolve({ render: ({ id }, { go }) => { go(`#/work/${id}/case/1`, { replace: true }); return { el: document.createElement('div'), noEnter: true }; } }), 'overview');
 route('/work/:id/case/:stage', S('case'), 'case');
 route('/archive', S('archive'), 'archive');
 route('/archive/:photo', S('filmroll'), 'filmroll');
@@ -31,3 +31,8 @@ if ((!location.hash || location.hash === '#/') && store.get().introSeen) locatio
 
 start();
 mountExitIntent();
+
+// The top bar gets a solid background once the page has scrolled under it.
+const onScroll = () => document.documentElement.classList.toggle('is-scrolled', scrollY > 6);
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('hashchange', () => requestAnimationFrame(onScroll));

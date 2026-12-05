@@ -56,20 +56,60 @@ export function mountGallery(root, s) {
   // swipe
   let sx = null;
   track.addEventListener('pointerdown', e => { sx = e.clientX; });
-  track.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 50) show(k + (e.clientX < sx ? 1 : -1)); sx = null; });
+  let swiped = false;
+  track.addEventListener('pointerup', e => { swiped = false; if (sx !== null && Math.abs(e.clientX - sx) > 40) { swiped = true; show(k + (e.clientX < sx ? 1 : -1)); } sx = null; });
+  track.addEventListener('pointercancel', () => { sx = null; });
+  track.addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.preventDefault(); swiped = false; } }, true);
 
+  // Full-size view: the screen and its caption centred on a dark backdrop, every other screen as a
+  // thumbnail strip underneath (like a product gallery). Arrows, swipe, keys and thumbnails all move it.
   function lightbox() {
     play('shutter');
-    const x = g[k];
-    const box = h(`<div class="modal-backdrop gal-lb" role="dialog" aria-modal="true" aria-label="${esc(x.name)}">
-      <figure class="gal-lb__fig gal-lb__fig--${s.device || 'desktop'}"><img src="${src(x.img)}" alt="${esc(x.name)} screen"><figcaption><b>${esc(x.name)}</b> ${esc(x.caption)}</figcaption></figure>
-      <button class="icon-btn icon-btn--pink gal-lb__x" type="button" aria-label="Close">${icon('close')}</button>
+    const box = h(`<div class="modal-backdrop gal-lb gal-lb--${s.device || 'desktop'}" role="dialog" aria-modal="true" aria-label="Walkthrough, full size">
+      <button class="icon-btn icon-btn--pink gal-lb__x" type="button" aria-label="Close full-size view">${icon('close')}</button>
+      <div class="gal-lb__main">
+        <button class="icon-btn gal-lb__nav gal-lb__nav--l" type="button" data-sound="none" aria-label="Previous screen">${icon('arrow-l')}</button>
+        <figure class="gal-lb__fig"><div class="gal-lb__img"><img alt=""></div>
+          <figcaption><b></b><span class="gal-lb__cap"></span><span class="gal-lb__count"></span></figcaption></figure>
+        <button class="icon-btn gal-lb__nav gal-lb__nav--r" type="button" data-sound="none" aria-label="Next screen">${icon('arrow-r')}</button>
+      </div>
+      <ol class="gal-lb__thumbs" aria-label="All screens">${g.map((x, j) => `<li><button type="button" class="gal-lb__thumb" data-sound="none" aria-label="Show ${esc(x.name)}"><img src="${src(x.thumb)}" alt="" loading="lazy"></button></li>`).join('')}</ol>
     </div>`);
     document.getElementById('overlay-root').appendChild(box);
-    const close = () => { release(); box.remove(); };
+    const im = box.querySelector('.gal-lb__img img'), tb = [...box.querySelectorAll('.gal-lb__thumb')];
+    const lp = box.querySelector('.gal-lb__nav--l'), ln = box.querySelector('.gal-lb__nav--r');
+    const set = n => {
+      n = Math.max(0, Math.min(g.length - 1, n));
+      if (n !== k) play('wind');
+      show(n, { sound: false });
+      const x = g[k];
+      im.src = src(x.img); im.alt = `${x.name} screen`;
+      box.querySelector('figcaption b').textContent = x.name;
+      box.querySelector('.gal-lb__cap').textContent = x.caption;
+      box.querySelector('.gal-lb__count').textContent = `${k + 1} / ${g.length}`;
+      tb.forEach((t, j) => { t.classList.toggle('is-on', j === k); t.setAttribute('aria-current', j === k); });
+      lp.disabled = k === 0; ln.disabled = k === g.length - 1;
+      const li = tb[k].parentElement, strip = li.parentElement;
+      strip.scrollTo({ left: li.offsetLeft - strip.clientWidth / 2 + li.offsetWidth / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+      announce(x.name);
+    };
+    const close = () => { release(); box.remove(); document.removeEventListener('keydown', onKey, true); };
     const release = trapFocus(box, close);
+    const onKey = e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); set(k + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); set(k - 1); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    lp.addEventListener('click', () => set(k - 1));
+    ln.addEventListener('click', () => set(k + 1));
+    tb.forEach((t, j) => t.addEventListener('click', () => set(j)));
+    let x0 = null;
+    const main = box.querySelector('.gal-lb__main');
+    main.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    main.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) set(k + (e.clientX < x0 ? 1 : -1)); x0 = null; });
     box.querySelector('.gal-lb__x').addEventListener('click', close);
-    box.addEventListener('click', e => { if (e.target === box) close(); });
+    box.addEventListener('click', e => { if (e.target === box || e.target === main) close(); });
+    set(k);
     box.querySelector('.gal-lb__x').focus();
   }
   const ro = new ResizeObserver(() => show(k, { sound: false }));

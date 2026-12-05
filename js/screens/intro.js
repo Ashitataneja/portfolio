@@ -50,7 +50,7 @@ export async function render() {
         ${cameraSVG()}
         <div class="fc-slot">
           <button class="fc-photo" type="button" data-sound="none" aria-label="Take the photograph and step into my design world" disabled>
-            <span class="fc-photo__inner"></span>
+            <span class="fc-photo__inner"><img src="assets/img/intro_me.jpg" alt="" decoding="async"></span>
           </button>
         </div>
         ${cameraFrontSVG()}
@@ -110,7 +110,7 @@ export async function render() {
     photo.classList.add('is-out');
     await wait(520);
     const r = photo.getBoundingClientRect();
-    const fly = h(`<div class="fc-fly" aria-hidden="true"><span></span></div>`);
+    const fly = h(`<div class="fc-fly" aria-hidden="true"><span><img src="assets/img/intro_me.jpg" alt=""></span></div>`);
     Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     document.body.appendChild(fly);
     photo.style.visibility = 'hidden';

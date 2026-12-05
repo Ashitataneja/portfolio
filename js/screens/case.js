@@ -29,9 +29,8 @@ export async function render({ id, stage }, { go }) {
   store.set(s => ({ selectedProject: p.id, caseStage: { ...s.caseStage, [p.id]: i } }));
 
   const el = h(`<section class="screen case bg-grid" aria-labelledby="case-h">
-    ${logo()}
+    ${logo([`/work/${p.id}`], p.title)}
     <div class="case__top">
-      <a class="icon-btn icon-btn--sm case__back" href="#/work/${p.id}" aria-label="Back to ${esc(p.title)}">${icon('arrow-l')}</a>
       <nav class="case__index" aria-label="${esc(p.title)} stages">
         <ol>${STAGES.map((s, k) => `<li><a href="#/work/${p.id}/case/${k + 1}" data-k="${k}" class="case__chip" data-sound="none"><span class="n">${k + 1}</span>${esc(s.name)}</a></li>`).join('')}</ol>
       </nav>
@@ -41,7 +40,6 @@ export async function render({ id, stage }, { go }) {
       <span></span>
       <div class="case__shutter-wrap">
         <button class="case__shutter" type="button" data-sound="none">${apertureIcon}<span class="sr-only">Next stage</span></button>
-        <span class="case__shutter-label" aria-hidden="true">Next</span>
       </div>
     </div>
     <div class="stripes stripes--bottom" aria-hidden="true"></div>
@@ -81,8 +79,10 @@ export async function render({ id, stage }, { go }) {
     }
     const last = i === STAGES.length - 1;
     shutterBtn.querySelector('.sr-only').textContent = last ? `Finish the ${p.title} case study` : `Next stage: ${STAGES[i + 1].name}`;
-    el.querySelector('.case__shutter-label').textContent = last ? 'Finish' : 'Next';
     const cb = stageEl.querySelector('.case__card-body'); if (cb) cb.scrollTop = 0;
+    // keep the current stage visible in the stage strip
+    const nav = el.querySelector('.case__index'), cur = chips[i].parentElement;
+    nav.scrollTo({ left: cur.offsetLeft - nav.clientWidth / 2 + cur.offsetWidth / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
     if (matchMedia('(max-width: 760px)').matches) window.scrollTo({ top: 0, behavior: 'auto' });
     store.set(st => ({ caseStage: { ...st.caseStage, [p.id]: i } }));
     history.replaceState(null, '', `#/work/${p.id}/case/${i + 1}`);

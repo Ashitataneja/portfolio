@@ -24,8 +24,7 @@ export async function render({ id }, { go }) {
       <p class="project__desc">${esc(p.description)}</p>
       ${metaList(p)}
       <div class="project__actions">
-        <a class="btn btn--primary btn--lg" href="#/work/${p.id}/overview">Open case study ${icon('arrow-r')}</a>
-        <a class="btn btn--lg btn--light" href="#/work">${icon('arrow-l')} Back to work</a>
+        <a class="btn btn--primary btn--lg" href="#/work/${p.id}/case/1">Open case study ${icon('arrow-r')}</a>
       </div>
     </div>
     <div class="stripes stripes--bottom" aria-hidden="true"></div>

@@ -22,7 +22,25 @@ export function title(text, { tag = 'h1', cls = '', id = '' } = {}) {
     <span class="t-layer t-shade" aria-hidden="true">${t}</span>
     <span class="t-main">${t}</span></${tag}>`;
 }
-export const logo = () => `<a class="logo" href="#/home" aria-label="AT, Ashita Taneja. Home">AT</a>`;
+/** Where the back arrow goes from the current route: always one level up the site's hierarchy. */
+const PARENTS = [
+  [/^\/work\/[^/]+\/case\/\d+$/, p => [p.replace(/\/case\/\d+$/, ''), 'project']],
+  [/^\/work\/[^/]+(\/overview)?$/, () => ['/work', 'Work']],
+  [/^\/archive\/.+$/, () => ['/archive', 'Photography']],
+  [/^\/notes\/.+$/, () => ['/notes', 'Journal']],
+  [/^\/about\/profile$/, () => ['/about', 'About me']],
+  [/^\/postcard\/.+$/, () => ['/postcard', 'Postcards']],
+];
+export function backFor(path = location.hash.replace(/^#/, '') || '/') {
+  if (path === '/home' || path === '/' || path === '/intro') return null;
+  for (const [re, f] of PARENTS) if (re.test(path)) return f(path);
+  return ['/home', 'Home'];
+}
+/** Top-left of every screen: a back arrow (one level up) and the AT logo (always home). */
+export const logo = (back = backFor(), label) => {
+  const [href, name] = back || [];
+  return `<nav class="topbar" aria-label="Site">${back ? `<a class="topbar__back" href="#${href}" aria-label="Back to ${esc(label || name)}" data-sound="none">${icon('arrow-l')}</a>` : ''}<a class="logo" href="#/home" aria-label="AT, Ashita Taneja. Home">AT</a></nav>`;
+};
 export const deco = (cls, sym, style) => `<span class="deco ${cls}" style="${style}" aria-hidden="true"><svg><use href="#i-${sym}"/></svg></span>`;
 export const stripes = (cls = 'stripes--bottom') => `<div class="stripes ${cls}" aria-hidden="true"></div>`;
 

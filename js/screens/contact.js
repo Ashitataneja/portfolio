@@ -1,5 +1,5 @@
 // Screen 18 — Contact: rotary dial moves a pointer; the camera's screen shows the matching action.
-import { h, title, deco, icon, esc, logo, announce, reducedMotion } from '../ui.js';
+import { h, title, deco, icon, esc, logo, announce, reducedMotion, trapFocus, downloadBlob } from '../ui.js';
 import { play } from '../sound.js';
 import { CONTACT } from '../content.js';
 import { store } from '../state.js';
@@ -15,6 +15,8 @@ const OPTS = [ // clockwise from top
   { id: 'resume', label: 'Resume', icon: 'doc', head: 'My Resume', line: 'Education, experience and skills in one place.', cta: 'Download Resume', href: () => CONTACT.resume, ext: true,
     caption: 'Here’s my resume', linkLabel: 'View resume', photo: 'sunset' },
 ];
+// Selfies taken here live only in this tab's memory: never uploaded, never stored.
+const SHOTS = [];
 const P = (r, a) => [50 + r * Math.sin(a * Math.PI / 180), 50 - r * Math.cos(a * Math.PI / 180)];
 const quad = i => { const a0 = i * 90 - 45, a1 = i * 90 + 45, [x0, y0] = P(46, a0), [x1, y1] = P(46, a1), [x2, y2] = P(18, a1), [x3, y3] = P(18, a0); return `M${x0} ${y0}A46 46 0 0 1 ${x1} ${y1}L${x2} ${y2}A18 18 0 0 0 ${x3} ${y3}Z`; };
 
@@ -57,6 +59,7 @@ export async function render() {
       <path d="M92 132h34v18H92z" fill="#fff" opacity=".9"/>
       <path d="M116 316a28 28 0 0 1 26-12" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/></svg>
       <div class="ccam__screen" aria-live="polite"></div>
+      <button class="ccam__gal" type="button" data-sound="none" hidden aria-label="Your photos"><img alt=""><span class="ccam__gal-n"></span></button>
       <span class="ccam__flash" aria-hidden="true"></span>
       ${deco('burst', 'burst', 'right:-6%;top:-4%;transform:rotate(15deg)')}
     </div>
@@ -120,6 +123,7 @@ export async function render() {
       for (const n of ['3', '2', '1']) { cnt.textContent = n; play('tick'); await new Promise(r => setTimeout(r, reducedMotion() ? 200 : 700)); }
       cnt.textContent = 'Smile!';
       src = grabFrame(v); selfie = true; stopStream();
+      SHOTS.unshift({ src, caption: o.caption }); syncGal();
     } else {
       stopStream();
       src = `assets/img/${o.photo}.jpg`;
@@ -175,6 +179,51 @@ export async function render() {
   const end = () => { if (!dragging) return; dragging = false; if (dragged) { ring.style.transition = ''; const k = i; i = -1; select(k); setTimeout(() => (dragged = false), 0); } };
   face.addEventListener('pointerup', end); face.addEventListener('pointercancel', end);
   face.style.touchAction = 'none';
+
+  // --- your photos: a thumbnail on the camera opens them, each can be downloaded or deleted ---
+  const galBtn = el.querySelector('.ccam__gal');
+  function syncGal() {
+    galBtn.hidden = !SHOTS.length;
+    if (!SHOTS.length) return;
+    galBtn.querySelector('img').src = SHOTS[0].src;
+    galBtn.querySelector('.ccam__gal-n').textContent = SHOTS.length;
+    galBtn.setAttribute('aria-label', `Your photos (${SHOTS.length})`);
+  }
+  galBtn.addEventListener('click', () => openShots(0));
+  function openShots(n) {
+    play('photo');
+    const box = h(`<div class="modal-backdrop shots" role="dialog" aria-modal="true" aria-label="Your photos">
+      <button class="icon-btn icon-btn--pink shots__x" type="button" aria-label="Close your photos">${icon('close')}</button>
+      <figure class="shots__fig polaroid"><img alt="Your photo"><figcaption class="cap"></figcaption></figure>
+      <div class="shots__btns">
+        <button class="btn btn--primary" type="button" data-dl data-sound="shutter">${icon('download')} Download</button>
+        <button class="btn" type="button" data-del>${icon('close')} Delete</button>
+      </div>
+      <ol class="shots__thumbs" aria-label="All your photos"></ol>
+      <p class="shots__note">Your photos stay on this page only. Nothing is uploaded or saved, and they are gone when you close the tab.</p>
+    </div>`);
+    document.getElementById('overlay-root').appendChild(box);
+    const close = () => { release(); box.remove(); galBtn.hidden ? el.querySelector('.ccam__snap')?.focus() : galBtn.focus(); };
+    const release = trapFocus(box, close);
+    const fig = box.querySelector('.shots__fig'), list = box.querySelector('.shots__thumbs');
+    let k = n;
+    const paint = () => {
+      if (!SHOTS.length) return close();
+      k = Math.min(k, SHOTS.length - 1);
+      fig.querySelector('img').src = SHOTS[k].src;
+      fig.querySelector('figcaption').textContent = SHOTS[k].caption;
+      list.hidden = SHOTS.length < 2;
+      list.innerHTML = SHOTS.map((x, j) => `<li><button type="button" class="shots__thumb${j === k ? ' is-on' : ''}" data-j="${j}" aria-label="Photo ${j + 1}" ${j === k ? 'aria-current="true"' : ''}><img src="${x.src}" alt=""></button></li>`).join('');
+      list.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { k = +b.dataset.j; paint(); }));
+    };
+    box.querySelector('[data-dl]').addEventListener('click', async () => { const r = await fetch(SHOTS[k].src); downloadBlob(await r.blob(), `photo-with-ashita-${k + 1}.jpg`); });
+    box.querySelector('[data-del]').addEventListener('click', () => { SHOTS.splice(k, 1); syncGal(); announce('Photo deleted'); paint(); });
+    box.querySelector('.shots__x').addEventListener('click', close);
+    box.addEventListener('click', e => { if (e.target === box) close(); });
+    paint();
+    box.querySelector('.shots__x').focus();
+  }
+  syncGal();
 
   select(i, { sound: false });
   return { el, title: 'Contact', destroy() { stopStream(); pol?.destroy(); document.removeEventListener('keydown', onEsc); } };

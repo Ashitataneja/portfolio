@@ -30,13 +30,13 @@ export function navDial({ variant = 'home', onOpen }) {
         <circle r="${rIn + (variant === 'home' ? 4 : 6)}" fill="${variant === 'home' ? 'var(--c-cream)' : 'var(--c-yellow)'}" stroke="var(--c-ink)" stroke-width="3"/>
       </svg>
       ${NAV.map((d, i) => {
-        const [x, y] = P((rIn + rOut) / 2 - 1, i * 72);
+        const [x, y] = P((rIn + rOut) / 2 + (variant === 'home' ? 3 : -1), i * 72);
         return `<button class="dial__label" type="button" data-sound="none" data-i="${i}" style="left:${50 + x / 2}%;top:${50 + y / 2}%" aria-label="${esc(d.label)}">
           <span class="dial__label-in">${icon(variant === 'home' ? d.icon : d.icon2)}<b>${esc(d.label)}</b></span></button>`;
       }).join('')}
     </div>
     ${variant === 'home'
-      ? `<div class="dial__center dial__center--portrait"><span class="pp__clip"><img src="assets/img/ashita_illustration.png" alt="Illustration of Ashita Taneja smiling" decoding="async"></span><img class="pp__pop" src="assets/img/ashita_illustration.png" alt="" aria-hidden="true" decoding="async"></div>`
+      ? `<div class="dial__center dial__center--me"><span class="me__disc" aria-hidden="true"></span><img class="me__img" src="assets/img/ashita_head.png" alt="Illustration of Ashita Taneja smiling" decoding="async"></div>`
       : `<button class="dial__center dial__center--lens" type="button" data-sound="none" aria-label="Open selected destination"><span></span></button>`}
   </div>`);
 
